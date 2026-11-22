@@ -2,4 +2,21 @@
 <resources>
     <string name="app_name">Unlock Agent</string>
     <string name="alive_message">Unlock Agent is alive</string>
+
+    <!-- Setup screen -->
+    <string name="status_ready">Ready. I\'ll appear every time you unlock your phone.</string>
+    <string name="status_need_overlay">Tap the first button and turn on \"Display over other apps\" so I can appear when you unlock.</string>
+    <string name="btn_overlay">1. Allow display over other apps</string>
+    <string name="btn_notifications">2. Allow notifications</string>
+    <string name="btn_battery">3. Don\'t limit battery for this app</string>
+    <string name="step_done">✓ %1$s</string>
+
+    <!-- Unlock screen -->
+    <string name="unlock_count">Unlock #%1$d today</string>
+    <string name="btn_continue">Continue</string>
+
+    <!-- Watcher notification -->
+    <string name="channel_name">Unlock watcher</string>
+    <string name="notification_title">Unlock Agent is on</string>
+    <string name="notification_text">I\'ll show up when you unlock.</string>
 </resources>
