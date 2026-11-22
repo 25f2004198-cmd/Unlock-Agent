@@ -9,24 +9,39 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
+import android.widget.Toast
 
-/** Setup screen: walks through the one-time permissions and starts the watcher. */
-class MainActivity : Activity() {
+/** API key, one-time permissions, and links to the chat and the about-me list. */
+class SettingsActivity : Activity() {
 
     private lateinit var status: TextView
+    private lateinit var keyInput: EditText
+    private lateinit var keyStatus: TextView
     private lateinit var btnOverlay: Button
     private lateinit var btnNotifications: Button
     private lateinit var btnBattery: Button
+    private lateinit var btnUsage: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        setContentView(R.layout.activity_settings)
+        Ui.fitSystemBars(this, findViewById(R.id.root))
         status = findViewById(R.id.status)
+        keyInput = findViewById(R.id.key_input)
+        keyStatus = findViewById(R.id.key_status)
         btnOverlay = findViewById(R.id.btn_overlay)
         btnNotifications = findViewById(R.id.btn_notifications)
         btnBattery = findViewById(R.id.btn_battery)
+        btnUsage = findViewById(R.id.btn_usage)
 
+        findViewById<Button>(R.id.btn_save_key).setOnClickListener {
+            AppPrefs.setApiKey(this, keyInput.text.toString())
+            keyInput.setText("")
+            Toast.makeText(this, R.string.key_saved, Toast.LENGTH_SHORT).show()
+            refresh()
+        }
         btnOverlay.setOnClickListener {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         }
@@ -36,9 +51,16 @@ class MainActivity : Activity() {
             }
         }
         btnBattery.setOnClickListener {
-            startActivity(
-                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
-            )
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+        }
+        btnUsage.setOnClickListener {
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        }
+        findViewById<Button>(R.id.btn_about_me).setOnClickListener {
+            startActivity(Intent(this, AboutMeActivity::class.java))
+        }
+        findViewById<Button>(R.id.btn_open_chat).setOnClickListener {
+            startActivity(Intent(this, ChatActivity::class.java))
         }
     }
 
@@ -53,17 +75,32 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
+        val key = AppPrefs.apiKey(this)
+        keyStatus.text = if (key == null) {
+            getString(R.string.key_missing)
+        } else {
+            getString(R.string.key_present, key.takeLast(4))
+        }
+
         val overlay = Settings.canDrawOverlays(this)
         val notifications = Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         val battery = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        val usage = ScreenTime.hasAccess(this)
 
         setStep(btnOverlay, overlay, R.string.btn_overlay)
         setStep(btnNotifications, notifications, R.string.btn_notifications)
         setStep(btnBattery, battery, R.string.btn_battery)
+        setStep(btnUsage, usage, R.string.btn_usage)
 
         UnlockService.start(this)
-        status.setText(if (overlay) R.string.status_ready else R.string.status_need_overlay)
+        status.setText(
+            when {
+                key == null -> R.string.status_need_key
+                !overlay -> R.string.status_need_overlay
+                else -> R.string.status_ready
+            }
+        )
     }
 
     private fun setStep(button: Button, done: Boolean, label: Int) {

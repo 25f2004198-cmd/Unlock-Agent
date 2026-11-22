@@ -27,6 +27,19 @@ jobs:
       - name: Build debug APK
         run: ./gradlew --no-daemon assembleDebug
 
+      # The APK must be signed with the committed app/debug.keystore (configured in
+      # app/build.gradle.kts), so every new APK installs as an update over the old one.
+      - name: Check APK is signed with the committed debug key
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          EXPECTED=$(keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey \
+            | grep -E '^\s*SHA256:' | head -1 | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          ACTUAL=$("$APKSIGNER" verify --print-certs "$APK" | grep 'SHA-256 digest' | head -1 | awk '{print $NF}')
+          echo "expected $EXPECTED"
+          echo "actual   $ACTUAL"
+          test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
+
       - name: Rename APK
         if: github.ref == 'refs/heads/main'
         run: cp app/build/outputs/apk/debug/app-debug.apk unlock-agent-debug.apk

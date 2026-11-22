@@ -10,13 +10,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
 import android.util.Log
 
 /**
- * Foreground service that stays alive and opens [UnlockActivity] whenever the
+ * Foreground service that stays alive and opens [ChatActivity] whenever the
  * phone is unlocked. ACTION_USER_PRESENT can't be received by a manifest
  * receiver on Android 8+, so it has to be registered from a running service.
  */
@@ -56,10 +57,19 @@ class UnlockService : Service() {
             Log.w(TAG, "Unlock seen, but overlay permission is missing")
             return
         }
-        startActivity(
-            Intent(this, UnlockActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        if (inCall()) {
+            Log.i(TAG, "Unlock during a call: not showing the chat")
+            return
+        }
+        startActivity(ChatActivity.unlockIntent(this))
+    }
+
+    /** Never cover a ringing or active call. */
+    private fun inCall(): Boolean {
+        val mode = getSystemService(AudioManager::class.java)?.mode ?: return false
+        return mode == AudioManager.MODE_RINGTONE ||
+            mode == AudioManager.MODE_IN_CALL ||
+            mode == AudioManager.MODE_IN_COMMUNICATION
     }
 
     private fun startInForeground() {
@@ -68,7 +78,7 @@ class UnlockService : Service() {
             NotificationChannel(CHANNEL_ID, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW)
         )
         val openSetup = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+            this, 0, Intent(this, SettingsActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)

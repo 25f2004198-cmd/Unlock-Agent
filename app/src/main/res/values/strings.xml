@@ -3,20 +3,41 @@
     <string name="app_name">Unlock Agent</string>
     <string name="alive_message">Unlock Agent is alive</string>
 
-    <!-- Setup screen -->
+    <!-- Settings -->
     <string name="status_ready">Ready. I\'ll appear every time you unlock your phone.</string>
-    <string name="status_need_overlay">Tap the first button and turn on \"Display over other apps\" so I can appear when you unlock.</string>
+    <string name="status_need_key">Paste your Anthropic API key below so the agent can talk.</string>
+    <string name="status_need_overlay">Turn on \"Display over other apps\" so I can appear when you unlock.</string>
+    <string name="api_key_title">Anthropic API key</string>
+    <string name="api_key_hint">Paste key (sk-ant-…)</string>
+    <string name="save_key">Save key</string>
+    <string name="key_saved">Saved on this phone only</string>
+    <string name="key_missing">No key saved yet.</string>
+    <string name="key_present">Key saved (ends in …%1$s). Paste a new one to replace it, or save empty to remove it.</string>
+    <string name="need_api_key">Add your API key first</string>
+    <string name="permissions_title">Permissions</string>
     <string name="btn_overlay">1. Allow display over other apps</string>
     <string name="btn_notifications">2. Allow notifications</string>
     <string name="btn_battery">3. Don\'t limit battery for this app</string>
+    <string name="btn_usage">4. Allow usage access</string>
     <string name="step_done">✓ %1$s</string>
+    <string name="open_chat">Open chat</string>
 
-    <!-- Unlock screen -->
-    <string name="unlock_count">Unlock #%1$d today</string>
-    <string name="btn_continue">Continue</string>
+    <!-- Chat -->
+    <string name="settings">Settings</string>
+    <string name="reply_hint">Reply…</string>
+    <string name="send">Send</string>
+    <string name="simulate_timer">Simulate timer ended</string>
+    <string name="skip_test">Skip (test mode)</string>
+    <string name="agent_unavailable">Agent unavailable — opening phone</string>
+    <string name="decision_chip">%1$s · %2$s</string>
+
+    <!-- About me -->
+    <string name="about_me_title">About me (remembered facts)</string>
+    <string name="about_me_empty">Nothing remembered yet.</string>
+    <string name="delete">Delete</string>
 
     <!-- Watcher notification -->
     <string name="channel_name">Unlock watcher</string>
     <string name="notification_title">Unlock Agent is on</string>
-    <string name="notification_text">I\'ll show up when you unlock.</string>
+    <string name="notification_text">I\'ll show up when you unlock. Tap for settings.</string>
 </resources>
