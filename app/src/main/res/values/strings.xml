@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Unlock Agent</string>
+    <string name="alive_message">Unlock Agent is alive</string>
+</resources>
