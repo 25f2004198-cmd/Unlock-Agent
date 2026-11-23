@@ -8,7 +8,7 @@ object Agent {
     fun provider(apiKey: String): Provider =
         if (apiKey.startsWith("sk-ant-")) Provider.CLAUDE else Provider.GEMINI
 
-    fun send(apiKey: String, system: String, messages: List<ChatMessage>): String =
+    fun send(apiKey: String, system: String, messages: List<ChatMessage>): AgentReply =
         when (provider(apiKey)) {
             Provider.CLAUDE -> ClaudeClient.send(apiKey, system, messages)
             Provider.GEMINI -> GeminiClient.send(apiKey, system, messages)

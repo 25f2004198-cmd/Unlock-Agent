@@ -50,8 +50,9 @@ On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for 
 
 - Lock and unlock the phone (or open the app): the chat opens and the agent speaks first.
   While it's thinking you see pulsing dots. Reply in the box at the bottom.
-- A small grey label under each agent message shows the decision: `talk`, `allow`,
-  `not now` or `open`. On `allow` or `open` the chat closes; on `not now` it stays open.
+- A small grey label under each agent message shows the decision (`talk`, `allow`,
+  `not now` or `open`), the category, the model that answered, and how long the reply took
+  (including gathering the CONTEXT for the first message). On `allow` or `open` the chat closes; on `not now` it stays open.
 - **Settings → Testing → Simulate timer ended** starts a new session as if a 10-minute
   `allow` had just run out.
 - **Settings → About me** lists the facts the agent remembered, each with a **Delete** button.

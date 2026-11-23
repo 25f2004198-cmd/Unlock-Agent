@@ -33,7 +33,7 @@ object GeminiClient {
 
     private class TryNextModel(message: String) : Exception(message)
 
-    fun send(apiKey: String, system: String, messages: List<ChatMessage>): String {
+    fun send(apiKey: String, system: String, messages: List<ChatMessage>): AgentReply {
         val deadline = System.currentTimeMillis() + TOTAL_BUDGET_MS
         var lastError = "no model available"
         for (attempt in ATTEMPTS) {
@@ -50,7 +50,7 @@ object GeminiClient {
         throw ApiException("Gemini is busy right now ($lastError)")
     }
 
-    private fun call(model: String, timeoutMs: Int, apiKey: String, system: String, messages: List<ChatMessage>): String {
+    private fun call(model: String, timeoutMs: Int, apiKey: String, system: String, messages: List<ChatMessage>): AgentReply {
         val contents = JSONArray()
         messages.forEach { m ->
             contents.put(
@@ -94,7 +94,8 @@ object GeminiClient {
                 if (!part.optBoolean("thought", false)) reply.append(part.optString("text"))
             }
             if (reply.isBlank()) throw ApiException("empty reply (${candidate.optString("finishReason")})")
-            return reply.toString()
+            // modelVersion names the real model behind an alias like gemini-flash-lite-latest.
+            return AgentReply(reply.toString(), json.optString("modelVersion", model).ifEmpty { model })
         } finally {
             conn.disconnect()
         }

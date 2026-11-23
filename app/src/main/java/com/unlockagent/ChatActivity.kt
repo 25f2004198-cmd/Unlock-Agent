@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
@@ -99,6 +100,7 @@ class ChatActivity : Activity() {
     private fun startSession(trigger: String, fromUnlock: Boolean) {
         closeSession("abandoned")
         sessionToken++
+        sessionId = 0
         this.fromUnlock = fromUnlock
         decided = false
         closing = false
@@ -117,15 +119,31 @@ class ChatActivity : Activity() {
             return
         }
 
-        val contextBlock = ContextBuilder.build(this, trigger, fromUnlock)
-        sessionId = Db.get(this).startSession(trigger)
-        Log.d(TAG, contextBlock)
-        if (key == null) {
-            fail("No API key saved")
-            return
+        // Reading screen time and the log can be slow on some phones, so it happens off the
+        // main thread together with the first request; the dots show straight away.
+        val token = sessionToken
+        val started = SystemClock.elapsedRealtime()
+        showTyping()
+        setInputEnabled(false)
+        executor.execute {
+            val contextBlock = ContextBuilder.build(this, trigger, fromUnlock)
+            val newSessionId = Db.get(this).startSession(trigger)
+            Log.d(TAG, contextBlock)
+            val result = if (key == null) {
+                Result.failure<AgentReply>(ApiException("No API key saved"))
+            } else {
+                runCatching { Agent.send(key, systemPrompt, listOf(ChatMessage("user", contextBlock))) }
+            }
+            main.post {
+                if (token != sessionToken || isFinishing || isDestroyed) {
+                    Db.get(this).updateSession(newSessionId, "left")
+                    return@post
+                }
+                sessionId = newSessionId
+                history += ChatMessage("user", contextBlock)
+                onReply(result, SystemClock.elapsedRealtime() - started)
+            }
         }
-        history += ChatMessage("user", contextBlock)
-        requestReply()
     }
 
     private fun onSend() {
@@ -147,24 +165,28 @@ class ChatActivity : Activity() {
         val key = AppPrefs.apiKey(this) ?: return fail("No API key saved")
         val token = sessionToken
         val messages = history.toList()
+        val started = SystemClock.elapsedRealtime()
         showTyping()
         setInputEnabled(false)
         executor.execute {
             val result = runCatching { Agent.send(key, systemPrompt, messages) }
             main.post {
-                if (token == sessionToken && !isFinishing && !isDestroyed) onReply(result)
+                if (token == sessionToken && !isFinishing && !isDestroyed) {
+                    onReply(result, SystemClock.elapsedRealtime() - started)
+                }
             }
         }
     }
 
-    private fun onReply(result: Result<String>) {
+    private fun onReply(result: Result<AgentReply>, elapsedMs: Long) {
         stopTyping()
-        val raw = result.getOrElse { return fail(describe(it)) }
+        val reply = result.getOrElse { return fail(describe(it)) }
+        val raw = reply.text
         val tag = TagParser.parse(raw) ?: return fail(getString(R.string.no_tag))
 
         history += ChatMessage("assistant", raw)
         val shown = tag.displayText.ifEmpty { "…" }
-        addAgentMessage(shown, tag)
+        addAgentMessage(shown, tag, reply.model, elapsedMs)
         Db.get(this).addAgentMessage(shown)
         applyTag(tag)
 
@@ -249,7 +271,7 @@ class ChatActivity : Activity() {
         addRow(bubble, Gravity.END)
     }
 
-    private fun addAgentMessage(text: String, tag: AgentTag) {
+    private fun addAgentMessage(text: String, tag: AgentTag, model: String, elapsedMs: Long) {
         val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         column.addView(TextView(this).apply {
             this.text = text
@@ -259,9 +281,15 @@ class ChatActivity : Activity() {
             setTextColor(getColor(R.color.text))
             setTextIsSelectable(true)
         })
-        // Small, quiet decision label: talk / allow / not_now / open.
+        // Small, quiet label: decision, category, and (while testing) which model answered how fast.
         column.addView(TextView(this).apply {
-            this.text = getString(R.string.decision_label, tag.decision.replace('_', ' '), tag.category ?: "—")
+            this.text = getString(
+                R.string.decision_label,
+                tag.decision.replace('_', ' '),
+                tag.category ?: "—",
+                model,
+                elapsedMs / 1000.0,
+            )
             textSize = 12f
             setTextColor(getColor(R.color.muted))
             setPadding(0, dp(6), 0, 0)

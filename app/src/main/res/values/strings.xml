@@ -35,7 +35,7 @@
     <string name="no_tag">The reply had no decision tag</string>
     <string name="err_no_internet">No internet connection</string>
     <string name="err_timeout">The agent took too long to answer</string>
-    <string name="decision_label">%1$s · %2$s</string>
+    <string name="decision_label">%1$s · %2$s · %3$s · %4$.1f s</string>
 
     <!-- About me -->
     <string name="about_me_title">About me (remembered facts)</string>

@@ -8,6 +8,9 @@ import java.net.URL
 
 data class ChatMessage(val role: String, val content: String)
 
+/** A reply and the model that actually wrote it. */
+data class AgentReply(val text: String, val model: String)
+
 class ApiException(message: String) : IOException(message)
 
 /** Minimal Claude Messages API client. Blocking: call it off the main thread. */
@@ -17,7 +20,7 @@ object ClaudeClient {
     private const val MAX_TOKENS = 300
 
     /** Sends the whole conversation and returns the reply text (tag included). */
-    fun send(apiKey: String, system: String, messages: List<ChatMessage>): String {
+    fun send(apiKey: String, system: String, messages: List<ChatMessage>): AgentReply {
         val body = JSONObject()
             .put("model", MODEL)
             .put("max_tokens", MAX_TOKENS)
@@ -54,7 +57,7 @@ object ClaudeClient {
                 val block = content.getJSONObject(i)
                 if (block.optString("type") == "text") reply.append(block.optString("text"))
             }
-            return reply.toString()
+            return AgentReply(reply.toString(), json.optString("model", MODEL))
         } finally {
             conn.disconnect()
         }
