@@ -43,6 +43,15 @@ object AllowWindow {
     fun finish(context: Context, appsUsed: String, switchedTo: String?) {
         val prefs = p(context)
         if (!prefs.getBoolean("running", false)) return
+        try {
+            Db.get(context).addWindow(
+                prefs.getLong("start", 0L), System.currentTimeMillis(), prefs.getInt("minutes", DEFAULT_MINUTES),
+                prefs.getString("purpose", null), prefs.getString("category", null), prefs.getBoolean("dopamine", false),
+                appsUsed, switchedTo,
+            )
+        } catch (e: Exception) {
+            // history is best effort
+        }
         prefs.edit()
             .putBoolean("running", false)
             .putString("last_purpose", prefs.getString("purpose", null))

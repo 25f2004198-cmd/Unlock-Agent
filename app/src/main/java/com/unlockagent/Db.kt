@@ -20,7 +20,7 @@ data class EventRow(val time: Long, val type: String, val detail: String?)
 
 /** Local SQLite log: sessions, the agent's recent messages, remembered facts, and events. */
 class Db private constructor(context: Context) :
-    SQLiteOpenHelper(context, "unlock_agent.db", null, 3) {
+    SQLiteOpenHelper(context, "unlock_agent.db", null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -31,11 +31,85 @@ class Db private constructor(context: Context) :
         db.execSQL("CREATE TABLE facts (id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL, text TEXT NOT NULL)")
         createEvents(db)
         createUnlocks(db)
+        createHistory(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createEvents(db)
         if (oldVersion < 3) createUnlocks(db)
+        if (oldVersion < 4) createHistory(db)
+    }
+
+    /** Long-term history: allow windows, a daily snapshot of the check-in values, and cached day stats. */
+    private fun createHistory(db: SQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE windows (id INTEGER PRIMARY KEY AUTOINCREMENT, start INTEGER NOT NULL, end_time INTEGER NOT NULL, " +
+                "minutes INTEGER, purpose TEXT, category TEXT, dopamine INTEGER, apps TEXT, switched_to TEXT)"
+        )
+        db.execSQL("CREATE TABLE daily (day TEXT PRIMARY KEY, target TEXT, budget INTEGER, dopamine_used INTEGER, unlocks INTEGER)")
+        db.execSQL("CREATE TABLE day_stats (day TEXT PRIMARY KEY, json TEXT NOT NULL)")
+    }
+
+    // --- History ---
+    fun addWindow(start: Long, end: Long, minutes: Int, purpose: String?, category: String?, dopamine: Boolean, apps: String, switchedTo: String?) {
+        val v = ContentValues().apply {
+            put("start", start); put("end_time", end); put("minutes", minutes); put("purpose", purpose)
+            put("category", category); put("dopamine", if (dopamine) 1 else 0); put("apps", apps); put("switched_to", switchedTo)
+        }
+        writableDatabase.insert("windows", null, v)
+    }
+
+    data class WindowRow(val start: Long, val purpose: String?, val dopamine: Boolean, val switchedTo: String?)
+
+    fun windowsSince(sinceMs: Long): List<WindowRow> {
+        val out = mutableListOf<WindowRow>()
+        readableDatabase.rawQuery(
+            "SELECT start, purpose, dopamine, switched_to FROM windows WHERE start >= ? ORDER BY start", arrayOf(sinceMs.toString())
+        ).use { c ->
+            while (c.moveToNext()) {
+                out += WindowRow(c.getLong(0), if (c.isNull(1)) null else c.getString(1), c.getInt(2) == 1, if (c.isNull(3)) null else c.getString(3))
+            }
+        }
+        return out
+    }
+
+    fun saveDaily(day: String, target: String?, budget: Int?, dopamineUsed: Int, unlocks: Int) {
+        val v = ContentValues().apply {
+            put("day", day); put("target", target); if (budget != null) put("budget", budget) else putNull("budget")
+            put("dopamine_used", dopamineUsed); put("unlocks", unlocks)
+        }
+        writableDatabase.insertWithOnConflict("daily", null, v, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    data class DailyRow(val day: String, val target: String?, val budget: Int?, val dopamineUsed: Int)
+
+    fun dailySince(day: String): List<DailyRow> {
+        val out = mutableListOf<DailyRow>()
+        readableDatabase.rawQuery("SELECT day, target, budget, dopamine_used FROM daily WHERE day >= ? ORDER BY day", arrayOf(day)).use { c ->
+            while (c.moveToNext()) {
+                out += DailyRow(c.getString(0), if (c.isNull(1)) null else c.getString(1), if (c.isNull(2)) null else c.getInt(2), c.getInt(3))
+            }
+        }
+        return out
+    }
+
+    fun cachedDayStats(day: String): String? =
+        readableDatabase.rawQuery("SELECT json FROM day_stats WHERE day = ?", arrayOf(day)).use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+
+    fun cacheDayStats(day: String, json: String) {
+        val v = ContentValues().apply { put("day", day); put("json", json) }
+        writableDatabase.insertWithOnConflict("day_stats", null, v, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    /** Sessions (time, decision) since [sinceMs], oldest first. */
+    fun decisionTimes(sinceMs: Long): List<Pair<Long, String>> {
+        val out = mutableListOf<Pair<Long, String>>()
+        readableDatabase.rawQuery(
+            "SELECT time, decision FROM sessions WHERE time >= ? AND decision IS NOT NULL ORDER BY time", arrayOf(sinceMs.toString())
+        ).use { c -> while (c.moveToNext()) out += c.getLong(0) to c.getString(1) }
+        return out
     }
 
     /** One row per unlock, for the weekly view. */

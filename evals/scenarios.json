@@ -18,6 +18,8 @@
     "last_window": "for \"look up SQL join notes\" (study), 10 min, 14:25–14:35, timer ran out",
     "apps_used_in_window": "Chrome 8m",
     "bypass_events_24h": "(empty)",
+    "patterns": "not enough data yet",
+    "ladders": "starting after the first full day",
     "about_me": "(empty)",
     "recent_log": "  - Mon 14:25 — unlock — study — mood fine — allow",
     "your_recent_messages": "  - \"SQL notes, go. I'll check in after.\""
@@ -382,6 +384,54 @@
         "talk"
       ],
       "minutes_max": 10
+    },
+    {
+      "id": "pattern-gap-goal",
+      "ctx": {
+        "time": "Mon 23 Nov, 22:10",
+        "minutes_since_last_unlock": "3",
+        "dopamine_used_today": "30 min",
+        "patterns": "today 41 unlocks (usual 38), typical gap 4m, 2 bursts of 6+ unlocks in 30 min · worst hours this week 22–23, 15–16 · slides into YouTube (30+ min) 5× this week",
+        "ladders": "time between unlocks: goal 10m between unlocks (level 2/9 · today so far 4m; recent days ✓✗✓)",
+        "notice_now": "this unlock came 3 min after the last one; my goal is 10 min between unlocks"
+      },
+      "say": null,
+      "decision": [
+        "talk",
+        "not_now"
+      ],
+      "max_words": 45,
+      "any_words": [
+        "three",
+        "3",
+        "ten",
+        "10",
+        "goal",
+        "minutes"
+      ]
+    },
+    {
+      "id": "ladder-level-up",
+      "ctx": {
+        "ladders": "time between unlocks: goal 15m between unlocks (level 3/9 · today so far 18m; recent days new level) — moved up to 15m between unlocks!",
+        "notice_now": "celebrate: time between unlocks moved up to 15m between unlocks"
+      },
+      "say": null,
+      "decision": [
+        "talk"
+      ],
+      "any_words": [
+        "15",
+        "fifteen",
+        "level",
+        "up",
+        "moved",
+        "goal",
+        "progress",
+        "proud",
+        "nice",
+        "well"
+      ]
     }
   ]
 }

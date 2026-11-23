@@ -22,7 +22,19 @@ object AppPrefs {
     private fun prefs(context: Context): SharedPreferences {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         val today = LocalDate.now().toString()
-        if (p.getString(KEY_DAY, null) != today) {
+        val day = p.getString(KEY_DAY, null)
+        if (day != today) {
+            // Keep yesterday's check-in values for the history before they're cleared.
+            if (day != null) {
+                try {
+                    Db.get(context).saveDaily(
+                        day, p.getString(KEY_TARGET, null), p.getInt(KEY_BUDGET, -1).takeIf { it >= 0 },
+                        p.getInt(KEY_DOPAMINE_USED, 0), p.getInt(KEY_UNLOCKS, 0),
+                    )
+                } catch (e: Exception) {
+                    // history is best effort
+                }
+            }
             p.edit()
                 .putString(KEY_DAY, today)
                 .putInt(KEY_UNLOCKS, 0)

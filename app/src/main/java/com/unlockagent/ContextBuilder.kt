@@ -69,6 +69,17 @@ object ContextBuilder {
             appendLine("dopamine_budget_today: ${budget?.let { "$it min" } ?: "not set"}")
             appendLine("dopamine_used_today: ${AppPrefs.dopamineUsedMinutes(context)} min")
             appendWindow(context, zone)
+            // Patterns and ladders (needs usage access; skipped quietly without it).
+            try {
+                Ladders.update(context)
+                val days = Patterns.lastDays(context, 8)
+                val todayStats = days.lastOrNull()?.takeIf { it.day == LocalDate.now() }
+                appendLine("patterns: ${Patterns.agentSummary(context, days) ?: "not enough data yet"}")
+                appendLine("ladders: ${Ladders.agentSummary(context, todayStats) ?: "starting after the first full day"}")
+                noticeNow(context, days, prevUnlock, now)?.let { appendLine("notice_now: $it") }
+            } catch (e: Exception) {
+                appendLine("patterns: unavailable")
+            }
             appendList("bypass_events_24h", db.events(now - 24 * 60 * 60_000L, 10).reversed().map { e ->
                 val at = Instant.ofEpochMilli(e.time).atZone(zone).format(LOG_FMT)
                 "$at — ${e.type}" + (e.detail?.let { " — $it" } ?: "")
@@ -80,6 +91,32 @@ object ContextBuilder {
             })
             appendList("your_recent_messages", messages.map { "\"${it.replace('\n', ' ')}\"" })
         }.trimEnd()
+    }
+
+    /**
+     * The one pattern that matters most at this moment, picked by the app so the agent doesn't
+     * have to find it among everything else: a ladder level-up, an unlock sooner than the gap
+     * goal, one of the worst hours, or a burst of unlocks.
+     */
+    private fun noticeNow(context: Context, days: List<Patterns.Day>, prevUnlock: Long, now: Long): String? {
+        Ladders.all(context).firstOrNull { it.news != null }?.let { s ->
+            return "celebrate: ${s.kind.title.lowercase()} ${s.news}"
+        }
+        val gap = Ladders.state(context, Ladders.Kind.GAP)
+        val sinceMin = if (prevUnlock > 0) ((now - prevUnlock) / 60_000).toInt() else -1
+        val goal = gap.goal
+        if (goal != null && sinceMin in 0 until goal) {
+            return "this unlock came $sinceMin min after the last one; my goal is $goal min between unlocks"
+        }
+        val hour = LocalDateTime.now().hour
+        val hourly = IntArray(24).also { h -> days.forEach { d -> d.hourly.forEachIndexed { i, c -> h[i] += c } } }
+        val worst = hourly.withIndex().sortedByDescending { it.value }.take(2).filter { it.value > 0 }.map { it.index }
+        if (hour in worst) {
+            return "it's ${"%02d".format(hour)}:00–${"%02d".format((hour + 1) % 24)}:00, one of my worst hours this week"
+        }
+        val recent = Db.get(context).unlockTimes(now - 30 * 60_000L).size
+        if (recent >= 5) return "this is unlock number $recent in the last 30 minutes"
+        return null
     }
 
     /** What the last 10-minute window was for, how it ended, and which apps were used in it. */
