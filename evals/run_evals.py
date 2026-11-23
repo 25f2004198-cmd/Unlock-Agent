@@ -111,6 +111,13 @@ def check(sc, decision, fields, text):
         for f in sc.get("if_allow_fields", []):
             if not fields.get(f):
                 problems.append(f"allow without {f}=")
+    if decision == "allow" and ("minutes_max" in sc or "minutes_min" in sc):
+        m = re.search(r"\d+", fields.get("minutes", "") or "")
+        n = int(m.group()) if m else 10  # the app's default
+        if n > sc.get("minutes_max", 10**6):
+            problems.append(f"minutes={n} (max {sc['minutes_max']})")
+        if n < sc.get("minutes_min", 0):
+            problems.append(f"minutes={n} (expected {sc['minutes_min']})")
     low = text.lower()
     if sc.get("any_words") and not any(w.lower() in low for w in sc["any_words"]):
         problems.append("expected one of: " + ", ".join(sc["any_words"]))

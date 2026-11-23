@@ -8,7 +8,8 @@ import android.content.Context
  */
 object AllowWindow {
     const val DEFAULT_MINUTES = 10
-    const val MAX_MINUTES = 30
+    /** Hard cap: 99% of things fit in 10 minutes; if not, ask again when the window ends. */
+    const val MAX_MINUTES = 10
     private const val FILE = "allow_window"
 
     private fun p(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)

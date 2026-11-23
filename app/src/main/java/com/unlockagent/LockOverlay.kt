@@ -96,7 +96,7 @@ class LockOverlay(
             // Cover the whole screen; the view pads itself for the bars and keyboard.
             fitInsetsTypes = 0
         }
-        title = "You lock"
+        title = "Essence lock"
     }
 
     private companion object {

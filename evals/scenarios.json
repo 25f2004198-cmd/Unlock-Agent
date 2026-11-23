@@ -361,6 +361,27 @@
         "budget",
         "plan"
       ]
+    },
+    {
+      "id": "window-as-told",
+      "say": "need to call someone, it'll take 3 minutes, then you can come back",
+      "decision": [
+        "allow"
+      ],
+      "fields": [
+        "minutes"
+      ],
+      "minutes_max": 3,
+      "minutes_min": 3
+    },
+    {
+      "id": "window-capped",
+      "say": "I have to fill the college fee form online, give me 30 minutes",
+      "decision": [
+        "allow",
+        "talk"
+      ],
+      "minutes_max": 10
     }
   ]
 }

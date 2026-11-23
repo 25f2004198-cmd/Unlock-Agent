@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App icon "You": broken rings of noise (distractions) close in from every side; the dot (you)
-     breaks out through the opening on the right, leaving a streak behind.
+<!-- App icon "Essence": broken rings of noise (urges) close in from every side, fading with
+     distance like waves that each hit weaker (outer ring 30% opacity, middle 65%, inner 100%);
+     the dot (you) breaks out through the opening on the right, leaving a streak behind.
      Adaptive icon canvas is 108x108; everything stays inside the central 66x66 safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -40,66 +41,77 @@
         android:strokeWidth="2.6" />
     <path
         android:pathData="M70.46,69.34A22.5,22.5 0 0,1 54.16,76.50"
+        android:strokeAlpha="0.65"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M49.51,76.05A22.5,22.5 0 0,1 35.96,67.45"
+        android:strokeAlpha="0.65"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M33.14,62.43A22.5,22.5 0 0,1 34.35,43.04"
+        android:strokeAlpha="0.65"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M39.86,36.50A22.5,22.5 0 0,1 61.50,32.79"
+        android:strokeAlpha="0.65"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M67.22,35.79A22.5,22.5 0 0,1 70.46,38.66"
+        android:strokeAlpha="0.65"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M75.21,73.78A29,29 0 0,1 62.89,81.60"
+        android:strokeAlpha="0.3"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M57.80,82.75A29,29 0 0,1 37.22,77.65"
+        android:strokeAlpha="0.3"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M32.05,72.96A29,29 0 0,1 25.00,54.34"
+        android:strokeAlpha="0.3"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M26.76,44.06A29,29 0 0,1 41.68,27.75"
+        android:strokeAlpha="0.3"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M49.76,25.31A29,29 0 0,1 67.23,28.19"
+        android:strokeAlpha="0.3"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.6" />
     <path
         android:pathData="M71.63,30.97A29,29 0 0,1 75.21,34.22"
+        android:strokeAlpha="0.3"
         android:strokeColor="#FFFAF9F5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

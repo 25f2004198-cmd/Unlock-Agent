@@ -38,7 +38,7 @@ class DiagnosticsActivity : Activity() {
             setText(R.string.diagnostics_copy)
             setOnClickListener {
                 getSystemService(ClipboardManager::class.java)
-                    .setPrimaryClip(ClipData.newPlainText("You diagnostics", report))
+                    .setPrimaryClip(ClipData.newPlainText("Essence diagnostics", report))
                 Toast.makeText(this@DiagnosticsActivity, R.string.diagnostics_copied, Toast.LENGTH_SHORT).show()
             }
         })

@@ -1,6 +1,6 @@
-# You (Unlock Agent)
+# Essence — the core of you
 
-**You** is a minimal native Android app (Kotlin, plain XML views). Every time you unlock the phone, a
+**Essence** is a minimal native Android app (Kotlin, plain XML views). Every time you unlock the phone, a
 lock with an agent chat covers the screen, asks why you're picking up the phone, and stays
 until the agent decides `allow` (a 10-minute window) or `open`. Every push to `main` is built
 by GitHub Actions, and the debug APK is published to the
@@ -27,7 +27,7 @@ screen shows which build is installed. All builds are signed with the same debug
 
 ## Set up (once)
 
-Open **You**. It opens on the chat, which asks for an API key the first time:
+Open **Essence**. It opens on the chat, which asks for an API key the first time:
 tap that message (or the icon at the top right) to open **Settings**.
 
 1. **API key**: paste a **Gemini** key (from Google AI Studio) or a **Claude** key (from the
@@ -36,13 +36,13 @@ tap that message (or the icon at the top right) to open **Settings**.
    storage on the phone, never in this repo.
 2. Tap the four permission buttons in order:
    1. **Allow display over other apps**: needed for the lock.
-   2. **Allow notifications**: a small "You" notification keeps it running.
+   2. **Allow notifications**: a small "Essence" notification keeps it running.
    3. **Don't limit battery**: stops Android from killing it in the background.
-   4. **Allow usage access**: find You in the list and turn it on. This gives the
+   4. **Allow usage access**: find Essence in the list and turn it on. This gives the
       agent your screen time for today and lets it notice when you switch apps in a window.
 
-On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for You
-(Settings → Apps → You), or the app may stop after a while or after a reboot.
+On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for Essence
+(Settings → Apps → Essence), or the app may stop after a while or after a reboot.
 
 ## The lock
 
@@ -109,7 +109,7 @@ show in the run's summary. Replies vary, so a single failure is worth a look, no
   a notification that opens the chat for the daily check-in (skipped if it's already done).
 - **Settings → This week**: unlocks and screen time per day, how often you held the line,
   your worst hours, and bypasses.
-- **Home-screen widget "Today"**: long-press the home screen → Widgets → You. Shows today's
+- **Home-screen widget "Today"**: long-press the home screen → Widgets → Essence. Shows today's
   target, dopamine time used of the budget, and unlocks; tap it to open the chat.
 - **Voice replies**: allow the microphone in Settings (step 5) and a mic button appears in the
   chat. What you say goes into the text box; you still tap send.

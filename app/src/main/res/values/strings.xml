@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">You</string>
-    <string name="alive_message">You</string>
+    <string name="app_name">Essence</string>
+    <string name="tagline">the core of you</string>
+    <string name="alive_message">Essence</string>
 
     <!-- Settings -->
     <string name="status_ready">Ready. I\'ll appear every time you unlock your phone.</string>
@@ -95,7 +96,7 @@
 
     <!-- Watcher notification -->
     <string name="channel_name">Unlock watcher</string>
-    <string name="notification_title">You</string>
+    <string name="notification_title">Essence · the core of you</string>
     <string name="notification_text">I\'ll show up when you unlock. Tap for settings.</string>
     <string name="insights_title">This week</string>
     <string name="insights_loading">Loading…</string>
@@ -111,7 +112,7 @@
     <string name="insights_bypasses">Bypasses</string>
     <string name="insights_bypasses_text">%1$d times the lock was stepped around this week.</string>
     <string name="insights_note">Unlocks are counted from this version on; older days may show 0.</string>
-    <string name="widget_title">Today</string>
+    <string name="widget_title">Essence · the core of you</string>
     <string name="widget_description">Today\'s target, dopamine time used and unlocks</string>
     <string name="widget_no_target">No target yet</string>
     <string name="widget_dopamine">Dopamine: %1$d of %2$d min</string>
