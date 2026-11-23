@@ -1,0 +1,27 @@
+name: Agent behaviour tests
+
+# Runs the scenarios in evals/scenarios.json against the real model whenever the agent's
+# prompt or the tests change. Needs a repository secret named GEMINI_API_KEY (or
+# ANTHROPIC_API_KEY); without one it skips. Results appear in the run's summary. It reports
+# but doesn't block anything, because model replies vary from run to run.
+on:
+  push:
+    branches: ['**']
+    paths:
+      - app/src/main/assets/agent_system_prompt.md
+      - evals/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run behaviour tests
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 evals/run_evals.py

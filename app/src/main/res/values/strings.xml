@@ -37,6 +37,8 @@
     <string name="reply_hint">Reply…</string>
     <string name="send">Send</string>
     <string name="simulate_timer">Simulate timer ended</string>
+    <string name="empty_allow">Go ahead.</string>
+    <string name="empty_open">Go.</string>
     <string name="agent_unavailable_lock">Agent unavailable</string>
     <string name="agent_unavailable_detail">%1$s\nReply to try again.</string>
     <string name="fail_open_countdown">Agent unavailable — the phone opens in %1$s</string>

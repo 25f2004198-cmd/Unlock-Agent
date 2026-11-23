@@ -181,7 +181,14 @@ class ChatController(
 
         stopCountdown() // a retry worked: no need to fail open any more
         history += ChatMessage("assistant", reply.text)
-        val shown = tag.displayText.ifEmpty { "…" }
+        // The model sometimes answers a one-word essential ("otp") with only the tag.
+        val shown = tag.displayText.ifEmpty {
+            when (tag.decision) {
+                "allow" -> str(R.string.empty_allow)
+                "open" -> str(R.string.empty_open)
+                else -> "…"
+            }
+        }
         Log.d(TAG, "Reply from ${reply.model} in $elapsedMs ms")
         addAgentMessage(shown, tag)
         Db.get(context).addAgentMessage(shown)

@@ -87,8 +87,23 @@ uninstalling, and Safe Mode (hold power, then long-press **Power off**).
   moment. While an edited version is in use, GitHub edits don't apply until you reset to the
   built-in version (also after 24 hours).
 
+## Behaviour tests for the agent
+
+`evals/scenarios.json` holds 23 situations (fake emergencies, "just 10 minutes", prompt
+injection, feeling low late at night, bypasses, essentials like "otp", ...) with the decision
+the agent should make. Run them after changing the prompt:
+
+```bash
+GEMINI_API_KEY=your-key python3 evals/run_evals.py
+```
+
+They also run on GitHub whenever the prompt or the tests change, once you add your key as a
+repository secret named `GEMINI_API_KEY` (Settings → Secrets and variables → Actions). Results
+show in the run's summary. Replies vary, so a single failure is worth a look, not a panic.
+
 ## Other settings
 
+- **Settings → Diagnostics**: API usage today (requests, failures, free-tier limit hits), recent events and the crash log, with **Copy all** to send for help.
 - **Settings → Appearance**: Dark (default), Light, or follow the phone's setting.
 - **Settings → Distracting apps**: tick the apps that end a task window early.
 - **Settings → About me**: facts the agent remembered, each with a **Delete** button.
