@@ -26,12 +26,16 @@ object ScreenTime {
     }
 
     /** Foreground time of all apps today, excluding this app and the home screen. Null without access. */
+    fun todayMs(context: Context): Long? = dayMs(context, LocalDate.now())
+
+    /** Foreground time on [day] (up to now for today). Null without access. */
     @Suppress("DEPRECATION") // MOVE_TO_FOREGROUND/BACKGROUND have the same values as ACTIVITY_RESUMED/PAUSED
-    fun todayMs(context: Context): Long? {
+    fun dayMs(context: Context, day: LocalDate): Long? {
         if (!hasAccess(context)) return null
         val usm = context.getSystemService(UsageStatsManager::class.java) ?: return null
-        val start = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val now = System.currentTimeMillis()
+        val zone = ZoneId.systemDefault()
+        val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        val now = minOf(System.currentTimeMillis(), day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
         val skip = setOfNotNull(context.packageName, launcherPackage(context))
 
         val events = usm.queryEvents(start, now)

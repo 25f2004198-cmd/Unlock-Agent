@@ -19,8 +19,11 @@ object ClaudeClient {
     const val MODEL = "claude-haiku-5-5"
     private const val MAX_TOKENS = 300
 
-    /** Sends the whole conversation and returns the reply text (tag included). */
-    fun send(apiKey: String, system: String, messages: List<ChatMessage>): AgentReply {
+    /**
+     * Sends the whole conversation and streams the reply (tag included); [onText] gets the
+     * whole text so far after every piece.
+     */
+    fun send(apiKey: String, system: String, messages: List<ChatMessage>, onText: (String) -> Unit = {}): AgentReply {
         val body = JSONObject()
             .put("model", MODEL)
             .put("max_tokens", MAX_TOKENS)
@@ -28,6 +31,7 @@ object ClaudeClient {
             // Thinking would share the small 300-token cap with the reply and could cut off
             // the decision tag, so it's turned off for these short chat turns.
             .put("thinking", JSONObject().put("type", "disabled"))
+            .put("stream", true)
             .put("messages", JSONArray().apply {
                 messages.forEach { put(JSONObject().put("role", it.role).put("content", it.content)) }
             })
@@ -44,20 +48,37 @@ object ClaudeClient {
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
 
             val code = conn.responseCode
-            val ok = code in 200..299
-            val text = (if (ok) conn.inputStream else conn.errorStream)
-                ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-            if (!ok) throw ApiException("HTTP $code: ${errorMessage(text)}")
-
-            val json = JSONObject(text)
-            if (json.optString("stop_reason") == "refusal") throw ApiException("request was declined")
-            val content = json.optJSONArray("content") ?: throw ApiException("empty response")
-            val reply = StringBuilder()
-            for (i in 0 until content.length()) {
-                val block = content.getJSONObject(i)
-                if (block.optString("type") == "text") reply.append(block.optString("text"))
+            if (code !in 200..299) {
+                val err = conn.errorStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                throw ApiException("HTTP $code: ${errorMessage(err)}")
             }
-            return AgentReply(reply.toString(), json.optString("model", MODEL))
+
+            // Server-sent events: "data: {json}" lines; text arrives in content_block_delta events.
+            val reply = StringBuilder()
+            var model = MODEL
+            conn.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                while (true) {
+                    val line = reader.readLine() ?: break
+                    if (!line.startsWith("data:")) continue
+                    val json = JSONObject(line.removePrefix("data:").trim())
+                    when (json.optString("type")) {
+                        "message_start" -> json.optJSONObject("message")?.optString("model")?.takeIf { it.isNotEmpty() }?.let { model = it }
+                        "content_block_delta" -> {
+                            val delta = json.optJSONObject("delta")
+                            if (delta?.optString("type") == "text_delta") {
+                                reply.append(delta.optString("text"))
+                                onText(reply.toString())
+                            }
+                        }
+                        "message_delta" -> if (json.optJSONObject("delta")?.optString("stop_reason") == "refusal") {
+                            throw ApiException("request was declined")
+                        }
+                        "error" -> throw ApiException(json.optJSONObject("error")?.optString("message") ?: "stream error")
+                    }
+                }
+            }
+            if (reply.isBlank()) throw ApiException("empty reply")
+            return AgentReply(reply.toString(), model)
         } finally {
             conn.disconnect()
         }

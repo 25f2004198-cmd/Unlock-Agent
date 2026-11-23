@@ -101,6 +101,20 @@ They also run on GitHub whenever the prompt or the tests change, once you add yo
 repository secret named `GEMINI_API_KEY` (Settings → Secrets and variables → Actions). Results
 show in the run's summary. Replies vary, so a single failure is worth a look, not a panic.
 
+## Routine, insights and the widget
+
+- **Settings → Routine**: your **bedtime** (default 23:00–06:00, the agent's "night") and
+  **focus hours** (study time, when the agent is firmer). Changes take effect **from tomorrow**,
+  so the rules can't be loosened in a weak moment. **Morning check-in**: pick a time and you get
+  a notification that opens the chat for the daily check-in (skipped if it's already done).
+- **Settings → This week**: unlocks and screen time per day, how often you held the line,
+  your worst hours, and bypasses.
+- **Home-screen widget "Today"**: long-press the home screen → Widgets → You. Shows today's
+  target, dopamine time used of the budget, and unlocks; tap it to open the chat.
+- **Voice replies**: allow the microphone in Settings (step 5) and a mic button appears in the
+  chat. What you say goes into the text box; you still tap send.
+- Replies appear word by word as the agent writes them.
+
 ## Other settings
 
 - **Settings → Diagnostics**: API usage today (requests, failures, free-tier limit hits), recent events and the crash log, with **Copy all** to send for help.

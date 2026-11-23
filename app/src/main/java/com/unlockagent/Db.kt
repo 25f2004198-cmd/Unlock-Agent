@@ -20,7 +20,7 @@ data class EventRow(val time: Long, val type: String, val detail: String?)
 
 /** Local SQLite log: sessions, the agent's recent messages, remembered facts, and events. */
 class Db private constructor(context: Context) :
-    SQLiteOpenHelper(context, "unlock_agent.db", null, 2) {
+    SQLiteOpenHelper(context, "unlock_agent.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -30,10 +30,37 @@ class Db private constructor(context: Context) :
         db.execSQL("CREATE TABLE agent_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL, text TEXT NOT NULL)")
         db.execSQL("CREATE TABLE facts (id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL, text TEXT NOT NULL)")
         createEvents(db)
+        createUnlocks(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createEvents(db)
+        if (oldVersion < 3) createUnlocks(db)
+    }
+
+    /** One row per unlock, for the weekly view. */
+    private fun createUnlocks(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE unlocks (id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL)")
+    }
+
+    fun addUnlock() {
+        writableDatabase.insert("unlocks", null, ContentValues().apply { put("time", System.currentTimeMillis()) })
+    }
+
+    fun unlockTimes(sinceMs: Long): List<Long> {
+        val out = mutableListOf<Long>()
+        readableDatabase.rawQuery("SELECT time FROM unlocks WHERE time >= ? ORDER BY time", arrayOf(sinceMs.toString()))
+            .use { c -> while (c.moveToNext()) out += c.getLong(0) }
+        return out
+    }
+
+    /** Decisions of sessions since [sinceMs] (null decision skipped). */
+    fun decisionsSince(sinceMs: Long): List<String> {
+        val out = mutableListOf<String>()
+        readableDatabase.rawQuery(
+            "SELECT decision FROM sessions WHERE time >= ? AND decision IS NOT NULL", arrayOf(sinceMs.toString())
+        ).use { c -> while (c.moveToNext()) out += c.getString(0) }
+        return out
     }
 
     /** Bypasses and app problems (force stops, permission changes, fail-opens, ...). */

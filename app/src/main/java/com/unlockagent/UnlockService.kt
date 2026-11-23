@@ -96,6 +96,8 @@ class UnlockService : Service() {
 
     private fun onUnlock() {
         AppPrefs.recordUnlock(this)
+        Db.get(this).addUnlock()
+        TodayWidget.refresh(this)
         // Log (once) if the lock or the app watching was switched off, for the agent to see.
         Diagnostics.checkPermission(this, Settings.canDrawOverlays(this), Diagnostics.EV_LOCK_PERMISSION_OFF)
         Diagnostics.checkPermission(this, ScreenTime.hasAccess(this), Diagnostics.EV_USAGE_ACCESS_OFF)

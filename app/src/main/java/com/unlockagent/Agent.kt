@@ -10,12 +10,21 @@ object Agent {
     fun provider(apiKey: String): Provider =
         if (apiKey.startsWith("sk-ant-")) Provider.CLAUDE else Provider.GEMINI
 
-    /** Sends the conversation and records today's API usage (Settings → Diagnostics). */
-    fun send(context: Context, apiKey: String, system: String, messages: List<ChatMessage>): AgentReply {
+    /**
+     * Sends the conversation, streaming the reply to [onText] (called off the main thread with
+     * the text so far), and records today's API usage (Settings → Diagnostics).
+     */
+    fun send(
+        context: Context,
+        apiKey: String,
+        system: String,
+        messages: List<ChatMessage>,
+        onText: (String) -> Unit = {},
+    ): AgentReply {
         try {
             val reply = when (provider(apiKey)) {
-                Provider.CLAUDE -> ClaudeClient.send(apiKey, system, messages)
-                Provider.GEMINI -> GeminiClient.send(apiKey, system, messages) { Diagnostics.recordRateLimited(context) }
+                Provider.CLAUDE -> ClaudeClient.send(apiKey, system, messages, onText)
+                Provider.GEMINI -> GeminiClient.send(apiKey, system, messages, { Diagnostics.recordRateLimited(context) }, onText)
             }
             Diagnostics.recordRequest(context, ok = true, model = reply.model, error = null)
             return reply

@@ -1,12 +1,19 @@
 package com.unlockagent
 
+import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
@@ -52,6 +59,9 @@ class ChatController(
     private val messagesView: LinearLayout = root.findViewById(R.id.messages)
     private val input: EditText = root.findViewById(R.id.input)
     private val sendButton: ImageButton = root.findViewById(R.id.btn_send)
+    private val micButton: ImageButton = root.findViewById(R.id.btn_mic)
+    private var recognizer: SpeechRecognizer? = null
+    private var listening = false
 
     private val main = Handler(Looper.getMainLooper())
     // A thread per request, so a new session never waits behind an old, slow request.
@@ -67,6 +77,8 @@ class ChatController(
     var waitingForKey = false           // manual mode, opened before an API key was saved
         private set
     private var typing: View? = null
+    private var streamRow: View? = null       // the reply as it streams in, replaced when done
+    private var streamText: TextView? = null
     private var typingAnimation: ValueAnimator? = null
     private var countdownView: TextView? = null
     private var countdownEndsAt = 0L
@@ -74,6 +86,10 @@ class ChatController(
 
     init {
         sendButton.setOnClickListener { onSend() }
+        // Voice replies: shown when speech recognition exists and the microphone is allowed.
+        micButton.visibility = if (voiceAvailable()) View.VISIBLE else View.GONE
+        micButton.setColorFilter(context.getColor(R.color.muted))
+        micButton.setOnClickListener { if (listening) stopListening() else startListening() }
         val settingsButton = root.findViewById<ImageButton>(R.id.btn_settings)
         settingsButton.setOnClickListener { host.openSettings() }
         // The lock has no way into Settings.
@@ -88,6 +104,9 @@ class ChatController(
     fun destroy() {
         if (destroyed) return
         destroyed = true
+        stopListening()
+        recognizer?.destroy()
+        recognizer = null
         closeSession("left")
         stopTyping()
         stopCountdown()
@@ -105,6 +124,8 @@ class ChatController(
         waitingForKey = false
         history.clear()
         stopTyping()
+        clearStream()
+        stopListening()
         stopCountdown()
         messagesView.removeAllViews()
 
@@ -130,7 +151,11 @@ class ChatController(
             val result = if (key == null) {
                 Result.failure<AgentReply>(ApiException(str(R.string.err_no_key)))
             } else {
-                runCatching { Agent.send(context, key, PromptStore.active(context), listOf(ChatMessage("user", contextBlock))) }
+                runCatching {
+                    Agent.send(context, key, PromptStore.active(context), listOf(ChatMessage("user", contextBlock))) { text ->
+                        main.post { if (token == sessionToken && !destroyed) showPartial(text) }
+                    }
+                }
             }
             main.post {
                 if (token != sessionToken || destroyed) {
@@ -167,15 +192,42 @@ class ChatController(
         showTyping()
         setInputEnabled(false)
         executor.execute {
-            val result = runCatching { Agent.send(context, key, PromptStore.active(context), messages) }
+            val result = runCatching {
+                Agent.send(context, key, PromptStore.active(context), messages) { text ->
+                    main.post { if (token == sessionToken && !destroyed) showPartial(text) }
+                }
+            }
             main.post {
                 if (token == sessionToken && !destroyed) onReply(result, SystemClock.elapsedRealtime() - started)
             }
         }
     }
 
+    /** Shows the reply as it streams in, without the (possibly half-written) [[tag]]. */
+    private fun showPartial(raw: String) {
+        val visible = raw.substringBefore("[[").trimEnd().trimEnd('[').trimEnd()
+        if (visible.isEmpty()) return
+        if (streamText == null) {
+            stopTyping()
+            val text = agentTextView(visible)
+            streamRow = text
+            streamText = text
+            addRow(text, Gravity.START, matchWidth = true)
+        } else {
+            streamText?.text = visible
+            scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        }
+    }
+
+    private fun clearStream() {
+        streamRow?.let { messagesView.removeView(it) }
+        streamRow = null
+        streamText = null
+    }
+
     private fun onReply(result: Result<AgentReply>, elapsedMs: Long) {
         stopTyping()
+        clearStream() // the final message (with its label) replaces the streamed text
         val reply = result.getOrElse { return fail(describe(it)) }
         val tag = TagParser.parse(reply.text) ?: return fail(str(R.string.no_tag))
 
@@ -208,6 +260,7 @@ class ChatController(
         if (tag.dopamine && lockMode && tag.decision == "allow") AppPrefs.addDopamineMinutes(context, tag.windowMinutes)
         tag.remember?.let { Db.get(context).addFact(it) }
         Db.get(context).updateSession(sessionId, tag.decision, tag.category, tag.mood)
+        TodayWidget.refresh(context)
         if (tag.decision != "talk") decided = true
     }
 
@@ -220,6 +273,7 @@ class ChatController(
         Log.w(TAG, "Agent failed: $reason")
         failReason = reason
         stopTyping()
+        clearStream()
         if (lockMode) {
             if (countdownView == null) {
                 countdownEndsAt = SystemClock.elapsedRealtime() + FAIL_OPEN_DELAY_MS
@@ -256,6 +310,64 @@ class ChatController(
     private fun stopCountdown() {
         main.removeCallbacks(countdownTick)
         countdownView = null
+    }
+
+    // --- Voice replies (Android's speech recognition; the text goes into the box, you send it) ---
+
+    private fun voiceAvailable(): Boolean =
+        SpeechRecognizer.isRecognitionAvailable(context) &&
+            context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun startListening() {
+        if (!voiceAvailable() || !input.isEnabled) return
+        val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also { recognizer = it }
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) = Unit
+            override fun onBeginningOfSpeech() = Unit
+            override fun onRmsChanged(rmsdB: Float) = Unit
+            override fun onBufferReceived(buffer: ByteArray?) = Unit
+            override fun onEndOfSpeech() = Unit
+            override fun onEvent(eventType: Int, params: Bundle?) = Unit
+            override fun onError(error: Int) {
+                setListening(false)
+                if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                    input.hint = context.getString(R.string.voice_no_match)
+                }
+            }
+            override fun onPartialResults(partialResults: Bundle?) = show(partialResults)
+            override fun onResults(results: Bundle?) {
+                show(results)
+                setListening(false)
+            }
+            private fun show(b: Bundle?) {
+                val text = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
+                if (text.isNotBlank()) {
+                    input.setText(text)
+                    input.setSelection(text.length)
+                }
+            }
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+        try {
+            r.startListening(intent)
+            setListening(true)
+        } catch (e: Exception) {
+            Log.w(TAG, "Voice input failed", e)
+            setListening(false)
+        }
+    }
+
+    private fun stopListening() {
+        if (listening) recognizer?.stopListening()
+        setListening(false)
+    }
+
+    private fun setListening(on: Boolean) {
+        listening = on
+        micButton.setColorFilter(context.getColor(if (on) R.color.accent else R.color.muted))
+        input.hint = context.getString(if (on) R.string.voice_listening else R.string.reply_hint)
     }
 
     private fun describe(e: Throwable): String = when (e) {
@@ -309,14 +421,7 @@ class ChatController(
 
     private fun addAgentMessage(text: String, tag: AgentTag) {
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(TextView(context).apply {
-            this.text = text
-            textSize = 17f
-            typeface = Typeface.SERIF
-            setLineSpacing(0f, 1.25f)
-            setTextColor(context.getColor(R.color.text))
-            setTextIsSelectable(true)
-        })
+        column.addView(agentTextView(text))
         // Small, quiet label: the decision and its category.
         column.addView(TextView(context).apply {
             this.text = str(R.string.decision_label, tag.decision.replace('_', ' '), tag.category ?: "—")
@@ -325,6 +430,15 @@ class ChatController(
             setPadding(0, dp(6), 0, 0)
         })
         addRow(column, Gravity.START, matchWidth = true)
+    }
+
+    private fun agentTextView(text: String) = TextView(context).apply {
+        this.text = text
+        textSize = 17f
+        typeface = Typeface.SERIF
+        setLineSpacing(0f, 1.25f)
+        setTextColor(context.getColor(R.color.text))
+        setTextIsSelectable(true)
     }
 
     /** Adds a centred notice and returns its title view (so a countdown can update it). */

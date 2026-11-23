@@ -48,7 +48,15 @@ object ContextBuilder {
         return buildString {
             appendLine("CONTEXT")
             appendLine("time: ${nowTime.format(TIME_FMT)}")
-            appendLine("night: ${if (nowTime.hour >= 23 || nowTime.hour < 6) "yes" else "no"}")
+            val hours = Schedule.current(context)
+            appendLine("night: ${if (Schedule.isNight(context)) "yes" else "no"} (bedtime ${Schedule.format(hours.nightStart)}–${Schedule.format(hours.nightEnd)})")
+            appendLine(
+                "focus_time: " + when {
+                    hours.focusStart == Schedule.OFF -> "not set"
+                    Schedule.isFocus(context) -> "yes (my study hours ${Schedule.format(hours.focusStart)}–${Schedule.format(hours.focusEnd)})"
+                    else -> "no (study hours ${Schedule.format(hours.focusStart)}–${Schedule.format(hours.focusEnd)})"
+                }
+            )
             appendLine("trigger: $trigger")
             appendLine("screen_time_today: ${ScreenTime.todayMs(context)?.let(::duration) ?: "unknown (no usage access)"}")
             appendLine("unlocks_today: ${AppPrefs.unlocksToday(context)}")

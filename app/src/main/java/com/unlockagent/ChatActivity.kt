@@ -59,6 +59,13 @@ class ChatActivity : Activity() {
         const val EXTRA_TRIGGER = "trigger"
         const val EXTRA_NEW_SESSION = "new_session"
 
+        /** From the morning check-in notification. */
+        fun checkinIntent(context: Context): Intent =
+            Intent(context, ChatActivity::class.java)
+                .putExtra(EXTRA_TRIGGER, Checkin.TRIGGER)
+                .putExtra(EXTRA_NEW_SESSION, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
         /** For testing: a session as if a 10-minute allow had just run out. */
         fun timerEndedIntent(context: Context): Intent =
             Intent(context, ChatActivity::class.java)

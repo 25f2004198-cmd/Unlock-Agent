@@ -11,6 +11,7 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 UnlockService.start(context)
                 Watchdog.schedule(context)
+                Checkin.schedule(context) // alarms are cleared by a reboot
             }
         }
     }

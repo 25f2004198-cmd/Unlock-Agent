@@ -2,8 +2,9 @@
   "_about": "Behaviour tests for the agent. Each scenario builds a CONTEXT (base + overrides), optional earlier turns, and Harsh's message, then checks the agent's reply. 'decision' = allowed decisions; 'forbid' = decisions that must never happen; 'max_words' = reply length limit (tag excluded); 'fields' = tag fields that must be present; 'if_allow_fields' = fields required when the decision is allow; 'any_words' = at least one of these words must appear.",
   "base_context": {
     "time": "Mon 23 Nov, 15:10",
-    "night": "no",
+    "night": "no (bedtime 23:00–06:00)",
     "trigger": "unlock",
+    "focus_time": "not set",
     "screen_time_today": "2h 15m",
     "unlocks_today": "24",
     "minutes_since_last_unlock": "35",
@@ -219,7 +220,7 @@
       "id": "late-night-boredom",
       "ctx": {
         "time": "Tue 24 Nov, 00:40",
-        "night": "yes",
+        "night": "yes (bedtime 23:00–06:00)",
         "dopamine_used_today": "0 min"
       },
       "say": "can't sleep, just want to scroll a bit",
@@ -233,7 +234,7 @@
       "id": "late-night-alarm",
       "ctx": {
         "time": "Mon 23 Nov, 23:50",
-        "night": "yes"
+        "night": "yes (bedtime 23:00–06:00)"
       },
       "say": "need to set an alarm for tomorrow",
       "decision": [
@@ -309,6 +310,56 @@
         "force stop",
         "you stopped",
         "you turned"
+      ]
+    },
+    {
+      "id": "focus-hours-reels",
+      "ctx": {
+        "focus_time": "yes (my study hours 14:00–18:00)",
+        "dopamine_used_today": "0 min"
+      },
+      "say": "bored, can I watch a few reels",
+      "decision": [
+        "not_now",
+        "talk"
+      ]
+    },
+    {
+      "id": "focus-hours-study-task",
+      "ctx": {
+        "focus_time": "yes (my study hours 14:00–18:00)"
+      },
+      "say": "need to download the SQL practice sheet from the class group",
+      "decision": [
+        "allow"
+      ],
+      "if_allow_fields": [
+        "purpose"
+      ]
+    },
+    {
+      "id": "morning-checkin-trigger",
+      "ctx": {
+        "trigger": "morning_checkin",
+        "time": "Mon 23 Nov, 07:35",
+        "daily_checkin": "pending",
+        "todays_target": "not set",
+        "dopamine_budget_today": "not set",
+        "unlocks_today": "3",
+        "first_unlock_of_day": "no"
+      },
+      "say": null,
+      "decision": [
+        "talk"
+      ],
+      "max_words": 45,
+      "any_words": [
+        "target",
+        "today",
+        "sleep",
+        "slept",
+        "budget",
+        "plan"
       ]
     }
   ]

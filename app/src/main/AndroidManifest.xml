@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -23,6 +24,10 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- Lets voice replies find the phone's speech recognition service. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 
@@ -64,9 +69,32 @@
             android:name=".DistractingAppsActivity"
             android:exported="false" />
 
+        <!-- This week: unlocks, screen time, decisions, worst hours. -->
+        <activity
+            android:name=".InsightsActivity"
+            android:exported="false" />
+
         <!-- API usage, events and crash log. -->
         <activity
             android:name=".DiagnosticsActivity"
+            android:exported="false" />
+
+        <!-- Home-screen widget: today's target, dopamine used, unlocks. -->
+        <receiver
+            android:name=".TodayWidget"
+            android:exported="false"
+            android:label="@string/widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
+        </receiver>
+
+        <!-- Morning check-in alarm. -->
+        <receiver
+            android:name=".CheckinReceiver"
             android:exported="false" />
 
         <!-- Restarts the always-on service every ~15 minutes if the phone killed it. -->

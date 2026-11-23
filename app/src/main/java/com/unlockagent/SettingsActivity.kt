@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Button
+import android.app.TimePickerDialog
 import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -27,6 +28,7 @@ class SettingsActivity : Activity() {
     private lateinit var btnNotifications: Button
     private lateinit var btnBattery: Button
     private lateinit var btnUsage: Button
+    private lateinit var btnMic: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +41,10 @@ class SettingsActivity : Activity() {
         btnNotifications = findViewById(R.id.btn_notifications)
         btnBattery = findViewById(R.id.btn_battery)
         btnUsage = findViewById(R.id.btn_usage)
+        btnMic = findViewById(R.id.btn_mic)
+        btnMic.setOnClickListener {
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_MIC)
+        }
         showVersion()
 
         findViewById<Button>(R.id.btn_save_key).setOnClickListener {
@@ -79,6 +85,10 @@ class SettingsActivity : Activity() {
                 ThemePref.setMode(this, mode)
                 recreate() // the chat and the lock pick it up the next time they open
             }
+        }
+        setupRoutine()
+        findViewById<Button>(R.id.btn_insights).setOnClickListener {
+            startActivity(Intent(this, InsightsActivity::class.java))
         }
         findViewById<Button>(R.id.btn_instructions).setOnClickListener {
             startActivity(Intent(this, InstructionsActivity::class.java))
@@ -128,6 +138,8 @@ class SettingsActivity : Activity() {
         setStep(btnNotifications, notifications, R.string.btn_notifications)
         setStep(btnBattery, battery, R.string.btn_battery)
         setStep(btnUsage, usage, R.string.btn_usage)
+        val mic = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        setStep(btnMic, mic, R.string.btn_mic)
 
         UnlockService.start(this)
         status.setText(
@@ -150,6 +162,82 @@ class SettingsActivity : Activity() {
         findViewById<TextView>(R.id.version).text = getString(R.string.version_label, build, info.versionName)
     }
 
+    // --- Routine: bedtime and focus hours (from tomorrow), morning check-in ---
+
+    /** The schedule a new change starts from: the pending one if there is one. */
+    private fun baseHours() = Schedule.pending(this) ?: Schedule.current(this)
+
+    private fun pickTime(initial: Int, titleRes: Int, then: (Int) -> Unit) {
+        val start = if (initial == Schedule.OFF) 9 * 60 else initial
+        TimePickerDialog(this, { _, h, m -> then(h * 60 + m) }, start / 60, start % 60, true).apply {
+            setTitle(titleRes)
+            show()
+        }
+    }
+
+    private fun setupRoutine() {
+        findViewById<Button>(R.id.btn_bedtime).setOnClickListener {
+            val h = baseHours()
+            pickTime(h.nightStart, R.string.pick_bedtime_start) { s ->
+                pickTime(h.nightEnd, R.string.pick_bedtime_end) { e ->
+                    Schedule.scheduleChange(this, h.copy(nightStart = s, nightEnd = e))
+                    refreshRoutine()
+                }
+            }
+        }
+        findViewById<Button>(R.id.btn_focus).setOnClickListener {
+            val h = baseHours()
+            pickTime(h.focusStart, R.string.pick_focus_start) { s ->
+                pickTime(if (h.focusEnd == Schedule.OFF) s + 3 * 60 else h.focusEnd, R.string.pick_focus_end) { e ->
+                    Schedule.scheduleChange(this, h.copy(focusStart = s, focusEnd = e % (24 * 60)))
+                    refreshRoutine()
+                }
+            }
+        }
+        findViewById<Button>(R.id.btn_focus_off).setOnClickListener {
+            Schedule.scheduleChange(this, baseHours().copy(focusStart = Schedule.OFF, focusEnd = Schedule.OFF))
+            refreshRoutine()
+        }
+        findViewById<Button>(R.id.btn_routine_cancel).setOnClickListener {
+            Schedule.cancelPending(this)
+            refreshRoutine()
+        }
+        findViewById<Button>(R.id.btn_checkin).setOnClickListener {
+            pickTime(Checkin.time(this).takeIf { it != Schedule.OFF } ?: (7 * 60 + 30), R.string.pick_checkin) { t ->
+                Checkin.setTime(this, t)
+                refreshRoutine()
+            }
+        }
+        findViewById<Button>(R.id.btn_checkin_off).setOnClickListener {
+            Checkin.setTime(this, Schedule.OFF)
+            refreshRoutine()
+        }
+        refreshRoutine()
+    }
+
+    private fun refreshRoutine() {
+        val now = Schedule.current(this)
+        val pending = Schedule.pending(this)
+        fun range(a: Int, b: Int) = if (a == Schedule.OFF) getString(R.string.off) else "${Schedule.format(a)}–${Schedule.format(b)}"
+        findViewById<Button>(R.id.btn_bedtime).text = getString(R.string.bedtime_label, range(now.nightStart, now.nightEnd))
+        findViewById<Button>(R.id.btn_focus).text = getString(R.string.focus_label, range(now.focusStart, now.focusEnd))
+        val shown = pending ?: now
+        findViewById<Button>(R.id.btn_focus_off).visibility =
+            if (shown.focusStart != Schedule.OFF) android.view.View.VISIBLE else android.view.View.GONE
+        findViewById<Button>(R.id.btn_routine_cancel).visibility =
+            if (pending != null) android.view.View.VISIBLE else android.view.View.GONE
+        findViewById<TextView>(R.id.routine_status).text = if (pending != null) {
+            getString(R.string.routine_pending, range(pending.nightStart, pending.nightEnd), range(pending.focusStart, pending.focusEnd))
+        } else {
+            getString(R.string.routine_help)
+        }
+        val checkin = Checkin.time(this)
+        findViewById<Button>(R.id.btn_checkin).text =
+            getString(R.string.checkin_label, if (checkin == Schedule.OFF) getString(R.string.off) else Schedule.format(checkin))
+        findViewById<Button>(R.id.btn_checkin_off).visibility =
+            if (checkin != Schedule.OFF) android.view.View.VISIBLE else android.view.View.GONE
+    }
+
     private fun setStep(button: Button, done: Boolean, label: Int) {
         button.isEnabled = !done
         button.text = if (done) getString(R.string.step_done, getString(label)) else getString(label)
@@ -157,5 +245,6 @@ class SettingsActivity : Activity() {
 
     private companion object {
         const val REQ_NOTIFICATIONS = 1
+        const val REQ_MIC = 2
     }
 }
