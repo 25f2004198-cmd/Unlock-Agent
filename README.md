@@ -48,17 +48,15 @@ On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for 
 
 - **Every unlock shows the lock**: a full-screen chat drawn over every app. Home, Back and
   Recents don't remove it. The agent speaks first; reply in the box at the bottom.
-- **It lifts only when** the agent decides `allow` or `open`, you use **Emergency**, or the
-  agent can't be reached (below). `not now` keeps it on screen.
+- **It lifts only when** the agent decides `allow` or `open`, or the agent can't be reached
+  (below). `not now` keeps it on screen. There is no emergency button on purpose: for a real
+  emergency, tell the agent; it's told to use `open` straight away.
 - **Calls always get through**: the lock hides while a call rings or is active and comes back
   after.
-- **Emergency** (top left): tap it twice to open the phone right away, even offline. It's
-  logged, and the agent asks about it once at a calm moment.
 - **Agent unavailable** (no internet, no key, API error, reply without a tag): the lock shows
   the reason and opens the phone after **2 minutes**. Replying retries in the meantime. A broken
   agent never traps you, but airplane mode isn't an instant way out either.
-- A small grey label under each agent message shows the decision, the category, the model
-  that answered and how long it took.
+- A small grey label under each agent message shows the decision and its category.
 
 **What a normal app can't block** (and these are your exits if something ever goes wrong):
 the notification shade, turning off "Display over other apps" in Android Settings,

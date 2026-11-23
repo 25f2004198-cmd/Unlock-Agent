@@ -12,7 +12,7 @@ import android.view.WindowManager
 /**
  * The hard lock: the agent chat in a full-screen window drawn over every app
  * ("Display over other apps"). Home, Back and Recents don't remove it; only the
- * agent's decision, the emergency button, or the fail-open countdown do.
+ * agent's decision or the fail-open countdown do.
  */
 class LockOverlay(
     context: Context,

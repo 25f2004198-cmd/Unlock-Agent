@@ -26,8 +26,8 @@ import java.util.concurrent.Executors
 /**
  * The agent chat, shared by the lock overlay (lock mode) and [ChatActivity] (opened by hand).
  *
- * Lock mode: the chat is the barrier. Only the agent's allow/open, the emergency button,
- * or a 2-minute countdown when the agent can't be reached lift it.
+ * Lock mode: the chat is the barrier. Only the agent's allow/open, or a 2-minute
+ * countdown when the agent can't be reached, lift it.
  * Manual mode: just a conversation; errors can be retried and nothing is unlocked.
  */
 class ChatController(
@@ -40,7 +40,6 @@ class ChatController(
         data class Allow(val tag: AgentTag) : Outcome()
         object Open : Outcome()
         object FailOpen : Outcome()
-        object Emergency : Outcome()
     }
 
     interface Host {
@@ -53,7 +52,6 @@ class ChatController(
     private val messagesView: LinearLayout = root.findViewById(R.id.messages)
     private val input: EditText = root.findViewById(R.id.input)
     private val sendButton: ImageButton = root.findViewById(R.id.btn_send)
-    private val emergencyButton: TextView = root.findViewById(R.id.btn_emergency)
 
     private val main = Handler(Looper.getMainLooper())
     // A thread per request, so a new session never waits behind an old, slow request.
@@ -72,16 +70,13 @@ class ChatController(
     private var typingAnimation: ValueAnimator? = null
     private var countdownView: TextView? = null
     private var countdownEndsAt = 0L
-    private var emergencyArmed = false
 
     init {
         sendButton.setOnClickListener { onSend() }
         val settingsButton = root.findViewById<ImageButton>(R.id.btn_settings)
         settingsButton.setOnClickListener { host.openSettings() }
-        // The lock has no way into Settings; it has an emergency exit instead.
+        // The lock has no way into Settings.
         settingsButton.visibility = if (lockMode) View.GONE else View.VISIBLE
-        emergencyButton.visibility = if (lockMode) View.VISIBLE else View.GONE
-        emergencyButton.setOnClickListener { onEmergency() }
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -110,7 +105,6 @@ class ChatController(
         history.clear()
         stopTyping()
         stopCountdown()
-        disarmEmergency()
         messagesView.removeAllViews()
 
         val key = AppPrefs.apiKey(context)
@@ -187,7 +181,8 @@ class ChatController(
         stopCountdown() // a retry worked: no need to fail open any more
         history += ChatMessage("assistant", reply.text)
         val shown = tag.displayText.ifEmpty { "…" }
-        addAgentMessage(shown, tag, reply.model, elapsedMs)
+        Log.d(TAG, "Reply from ${reply.model} in $elapsedMs ms")
+        addAgentMessage(shown, tag)
         Db.get(context).addAgentMessage(shown)
         applyTag(tag)
 
@@ -253,31 +248,6 @@ class ChatController(
         countdownView = null
     }
 
-    /** Emergency exit: tap twice. Always works, even offline; logged so the agent can ask later. */
-    private fun onEmergency() {
-        if (closing) return
-        if (!emergencyArmed) {
-            emergencyArmed = true
-            emergencyButton.setText(R.string.emergency_confirm)
-            main.postDelayed(disarm, 4000)
-            return
-        }
-        disarmEmergency()
-        if (sessionId > 0) Db.get(context).updateSession(sessionId, "emergency_button")
-        else Db.get(context).logSession(ContextBuilder.TRIGGER_UNLOCK, "emergency_button")
-        decided = true
-        closing = true
-        host.end(Outcome.Emergency)
-    }
-
-    private val disarm = Runnable { disarmEmergency() }
-
-    private fun disarmEmergency() {
-        emergencyArmed = false
-        main.removeCallbacks(disarm)
-        emergencyButton.setText(R.string.emergency)
-    }
-
     private fun describe(e: Throwable): String = when (e) {
         is UnknownHostException, is ConnectException -> str(R.string.err_no_internet)
         is SocketTimeoutException -> str(R.string.err_timeout)
@@ -327,7 +297,7 @@ class ChatController(
         addRow(bubble, Gravity.END)
     }
 
-    private fun addAgentMessage(text: String, tag: AgentTag, model: String, elapsedMs: Long) {
+    private fun addAgentMessage(text: String, tag: AgentTag) {
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         column.addView(TextView(context).apply {
             this.text = text
@@ -337,15 +307,9 @@ class ChatController(
             setTextColor(context.getColor(R.color.text))
             setTextIsSelectable(true)
         })
-        // Small, quiet label: decision, category, and (while testing) which model answered how fast.
+        // Small, quiet label: the decision and its category.
         column.addView(TextView(context).apply {
-            this.text = str(
-                R.string.decision_label,
-                tag.decision.replace('_', ' '),
-                tag.category ?: "—",
-                model,
-                elapsedMs / 1000.0,
-            )
+            this.text = str(R.string.decision_label, tag.decision.replace('_', ' '), tag.category ?: "—")
             textSize = 12f
             setTextColor(context.getColor(R.color.muted))
             setPadding(0, dp(6), 0, 0)

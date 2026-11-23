@@ -133,7 +133,7 @@ class UnlockService : Service() {
                 scheduleWindowEnd()
                 watcher.start()
             }
-            // open, emergency and fail-open: free until the next unlock.
+            // open and fail-open: free until the next unlock.
             else -> AllowWindow.cancel(this)
         }
         updateNotification()

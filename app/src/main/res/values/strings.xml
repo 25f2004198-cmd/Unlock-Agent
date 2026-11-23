@@ -33,8 +33,6 @@
     <string name="agent_unavailable_detail">%1$s\nReply to try again.</string>
     <string name="fail_open_countdown">Agent unavailable — the phone opens in %1$s</string>
     <string name="err_no_key">No API key saved</string>
-    <string name="emergency">Emergency</string>
-    <string name="emergency_confirm">Tap again to open</string>
     <string name="agent_error">Couldn\'t reach the agent</string>
     <string name="agent_error_detail">%1$s\nSend a message to try again.</string>
     <string name="need_key_title">Add your API key to start</string>
@@ -42,7 +40,7 @@
     <string name="no_tag">The reply had no decision tag</string>
     <string name="err_no_internet">No internet connection</string>
     <string name="err_timeout">The agent took too long to answer</string>
-    <string name="decision_label">%1$s · %2$s · %3$s · %4$.1f s</string>
+    <string name="decision_label">%1$s · %2$s</string>
 
     <!-- Agent instructions -->
     <string name="instructions_title">Agent instructions</string>
