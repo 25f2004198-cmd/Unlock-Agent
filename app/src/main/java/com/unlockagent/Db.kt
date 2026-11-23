@@ -40,6 +40,11 @@ class Db private constructor(context: Context) :
         return writableDatabase.insert("sessions", null, v)
     }
 
+    /** A finished session in one go (e.g. the emergency button before the agent answered). */
+    fun logSession(trigger: String, decision: String) {
+        updateSession(startSession(trigger), decision)
+    }
+
     fun updateSession(id: Long, decision: String, category: String? = null, mood: String? = null) {
         if (id <= 0) return
         val v = ContentValues().apply {

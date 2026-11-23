@@ -12,9 +12,11 @@ import java.util.Locale
 object ContextBuilder {
     const val TRIGGER_UNLOCK = "unlock"
     const val TRIGGER_TIMER_ENDED = "timer_ended"
+    const val TRIGGER_APP_SWITCH = "app_switch"
 
     private val TIME_FMT = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.ENGLISH)
     private val LOG_FMT = DateTimeFormatter.ofPattern("EEE HH:mm", Locale.ENGLISH)
+    private val CLOCK_FMT = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 
     /** Call before the new session is written to the log, so "last session" means the previous one. */
     fun build(context: Context, trigger: String, fromUnlock: Boolean): String {
@@ -58,6 +60,7 @@ object ContextBuilder {
             appendLine("todays_target: ${AppPrefs.target(context) ?: "not set"}")
             appendLine("dopamine_budget_today: ${budget?.let { "$it min" } ?: "not set"}")
             appendLine("dopamine_used_today: ${AppPrefs.dopamineUsedMinutes(context)} min")
+            appendWindow(context, zone)
             appendList("about_me", facts.map { it.text })
             appendList("recent_log", sessions.reversed().map { s ->
                 val at = Instant.ofEpochMilli(s.time).atZone(zone).format(LOG_FMT)
@@ -65,6 +68,22 @@ object ContextBuilder {
             })
             appendList("your_recent_messages", messages.map { "\"${it.replace('\n', ' ')}\"" })
         }.trimEnd()
+    }
+
+    /** What the last 10-minute window was for, how it ended, and which apps were used in it. */
+    private fun StringBuilder.appendWindow(context: Context, zone: ZoneId) {
+        val w = AllowWindow.lastSummary(context)
+        if (w == null) {
+            appendLine("last_window: none")
+            appendLine("apps_used_in_window: none")
+            return
+        }
+        val start = Instant.ofEpochMilli(w.startMs).atZone(zone).format(CLOCK_FMT)
+        val end = Instant.ofEpochMilli(w.endMs).atZone(zone).format(CLOCK_FMT)
+        val purpose = w.purpose?.let { "\"$it\"" } ?: "no purpose given"
+        val how = w.switchedTo?.let { "ended early: switched to $it" } ?: "timer ran out"
+        appendLine("last_window: for $purpose (${w.category ?: "unknown"}), $start–$end, $how")
+        appendLine("apps_used_in_window: ${w.apps ?: "none recorded"}")
     }
 
     private fun StringBuilder.appendList(name: String, items: List<String>) {

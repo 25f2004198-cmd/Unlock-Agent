@@ -1,12 +1,10 @@
 # Unlock Agent
 
-Minimal native Android app (Kotlin, plain XML views). Every time you unlock the phone, an
-agent chat opens, asks why you're picking up the phone, and decides `allow`, `not_now` or
-`open`. Every push to `main` is built by GitHub Actions, and the debug APK is published to the
+Minimal native Android app (Kotlin, plain XML views). Every time you unlock the phone, a
+lock with an agent chat covers the screen, asks why you're picking up the phone, and stays
+until the agent decides `allow` (a 10-minute window) or `open`. Every push to `main` is built
+by GitHub Actions, and the debug APK is published to the
 [`latest` release](../../releases/tag/latest). Nothing needs to be built locally.
-
-**This is a test version: there is no hard lock yet.** You can always leave the chat with
-Back or Home.
 
 ## Install the APK on your phone
 
@@ -37,31 +35,68 @@ tap that message (or the icon at the top right) to open **Settings**.
    from the key, and shows which one it detected. The key is stored only in the app's private
    storage on the phone, never in this repo.
 2. Tap the four permission buttons in order:
-   1. **Allow display over other apps**: lets the chat open itself when you unlock.
+   1. **Allow display over other apps**: needed for the lock.
    2. **Allow notifications**: a small "Unlock Agent is on" notification keeps it running.
    3. **Don't limit battery**: stops Android from killing it in the background.
    4. **Allow usage access**: find Unlock Agent in the list and turn it on. This gives the
-      agent your screen time for today.
+      agent your screen time for today and lets it notice when you switch apps in a window.
 
 On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for Unlock Agent
 (Settings → Apps → Unlock Agent), or the app may stop after a while or after a reboot.
 
-## Testing the agent
+## The lock
 
-- Lock and unlock the phone (or open the app): the chat opens and the agent speaks first.
-  While it's thinking you see pulsing dots. Reply in the box at the bottom.
-- A small grey label under each agent message shows the decision (`talk`, `allow`,
-  `not now` or `open`), the category, the model that answered, and how long the reply took
-  (including gathering the CONTEXT for the first message). On `allow` or `open` the chat closes; on `not now` it stays open.
-- **Settings → Testing → Simulate timer ended** starts a new session as if a 10-minute
-  `allow` had just run out.
-- **Settings → About me** lists the facts the agent remembered, each with a **Delete** button.
-- It never opens during a phone call.
+- **Every unlock shows the lock**: a full-screen chat drawn over every app. Home, Back and
+  Recents don't remove it. The agent speaks first; reply in the box at the bottom.
+- **It lifts only when** the agent decides `allow` or `open`, you use **Emergency**, or the
+  agent can't be reached (below). `not now` keeps it on screen.
+- **Calls always get through**: the lock hides while a call rings or is active and comes back
+  after.
+- **Emergency** (top left): tap it twice to open the phone right away, even offline. It's
+  logged, and the agent asks about it once at a calm moment.
+- **Agent unavailable** (no internet, no key, API error, reply without a tag): the lock shows
+  the reason and opens the phone after **2 minutes**. Replying retries in the meantime. A broken
+  agent never traps you, but airplane mode isn't an instant way out either.
+- A small grey label under each agent message shows the decision, the category, the model
+  that answered and how long it took.
 
-**Fail-open:** after an unlock, with no API key, no internet, an API error, or a reply
-without a decision tag, the chat shows "Agent unavailable — opening phone" with the reason,
-and closes. A broken agent never blocks the phone. When you open the app yourself, it shows
-the error and lets you try again instead of closing.
+**What a normal app can't block** (and these are your exits if something ever goes wrong):
+the notification shade, turning off "Display over other apps" in Android Settings,
+uninstalling, and Safe Mode (hold power, then long-press **Power off**).
+
+## The 10-minute window
+
+- `allow` opens the phone for **10 minutes**. The notification shows what it's for (e.g.
+  "Allowed: call mom") and counts down. When it runs out, the lock comes back and the agent
+  asks whether you got it done (`trigger: timer_ended`). If the screen was off, it asks at the
+  next unlock.
+- **Drifting**: during a window allowed for a task, opening an app on your
+  **Distracting apps** list (Instagram, YouTube and others by default) ends the window and
+  brings the lock back at once (`trigger: app_switch`). Windows allowed as dopamine time
+  (`dopamine=yes`) aren't interrupted.
+- The next CONTEXT includes what the window was for and which apps you used in it
+  (`last_window`, `apps_used_in_window`). This uses the **Usage access** permission.
+- `open` opens the phone with no timer, until the next unlock.
+
+## Changing the agent's brain
+
+- **Small personal things**: tell the agent in the chat ("remember my exam is on Friday").
+  They're saved to **Settings → About me**.
+- **The rules (recommended)**: edit `app/src/main/assets/agent_system_prompt.md` on GitHub and
+  commit to `main`. A new build appears on the release page in about 3 minutes; install it.
+- **On the phone**: **Settings → Agent instructions**. Saved edits take effect **24 hours
+  later**, so the rules can be changed on a clear-headed day but not rewritten in a weak
+  moment. While an edited version is in use, GitHub edits don't apply until you reset to the
+  built-in version (also after 24 hours).
+
+## Other settings
+
+- **Settings → Distracting apps**: tick the apps that end a task window early.
+- **Settings → About me**: facts the agent remembered, each with a **Delete** button.
+- **Settings → Testing → Show the lock now** shows the lock as if you had just unlocked;
+  **Simulate timer ended** opens a chat (without the lock) as if a window had just run out.
+- Opening the app from its icon shows the chat without the lock, for talking to the agent
+  or changing settings. Decisions there don't unlock or time anything.
 
 ## How it works
 
@@ -84,8 +119,14 @@ the error and lets you try again instead of closing.
 
 ## Project layout
 
-- `app/src/main/java/com/unlockagent/ChatActivity.kt` — the agent chat (opened on unlock and from the icon)
-- `app/src/main/java/com/unlockagent/SettingsActivity.kt` — API key and permissions
+- `app/src/main/java/com/unlockagent/ChatController.kt` — the agent chat, shared by the lock and the app screen
+- `app/src/main/java/com/unlockagent/LockOverlay.kt` — the hard lock (full-screen window over other apps)
+- `app/src/main/java/com/unlockagent/ChatActivity.kt` — the chat when opened from the app icon
+- `app/src/main/java/com/unlockagent/AllowWindow.kt` — the 10-minute window and its summary
+- `app/src/main/java/com/unlockagent/AppWatcher.kt` — which app is in front during a window (usage access)
+- `app/src/main/java/com/unlockagent/DistractingApps.kt` / `DistractingAppsActivity.kt` — the distracting apps list
+- `app/src/main/java/com/unlockagent/PromptStore.kt` / `InstructionsActivity.kt` — agent instructions, with the 24-hour delay for edits made on the phone
+- `app/src/main/java/com/unlockagent/SettingsActivity.kt` — API key, permissions, agent settings, testing
 - `app/src/main/java/com/unlockagent/AboutMeActivity.kt` — remembered facts with delete buttons
 - `app/src/main/java/com/unlockagent/Agent.kt` — picks Gemini or Claude from the saved key
 - `app/src/main/java/com/unlockagent/GeminiClient.kt` — Gemini API call with model and time-limit fallback (HttpURLConnection + org.json)
@@ -95,7 +136,7 @@ the error and lets you try again instead of closing.
 - `app/src/main/java/com/unlockagent/Db.kt` — SQLite: session log, agent messages, facts
 - `app/src/main/java/com/unlockagent/AppPrefs.kt` — private settings and daily counters
 - `app/src/main/java/com/unlockagent/ScreenTime.kt` — today's screen time from usage access
-- `app/src/main/java/com/unlockagent/UnlockService.kt` — always-on watcher that detects unlocks
+- `app/src/main/java/com/unlockagent/UnlockService.kt` — always-on service: unlock → lock → window → lock again
 - `app/src/main/java/com/unlockagent/BootReceiver.kt` — restarts the watcher after reboot or update
-- `app/src/main/assets/agent_system_prompt.md` — the agent's system prompt
+- `app/src/main/assets/agent_system_prompt.md` — the agent's system prompt (the "brain"); `agent_system_prompt.md` at the top of the repo is a copy
 - `.github/workflows/build-apk.yml` — CI: builds every branch, checks the signing key, publishes the release only from `main`

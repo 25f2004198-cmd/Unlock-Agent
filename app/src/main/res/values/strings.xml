@@ -20,6 +20,8 @@
     <string name="btn_usage">4. Allow usage access</string>
     <string name="step_done">✓ %1$s</string>
     <string name="testing_title">Testing</string>
+    <string name="test_lock">Show the lock now</string>
+    <string name="agent_title">Agent</string>
     <string name="version_label">Build %1$d (version %2$s)</string>
 
     <!-- Chat -->
@@ -27,7 +29,12 @@
     <string name="reply_hint">Reply…</string>
     <string name="send">Send</string>
     <string name="simulate_timer">Simulate timer ended</string>
-    <string name="agent_unavailable">Agent unavailable — opening phone</string>
+    <string name="agent_unavailable_lock">Agent unavailable</string>
+    <string name="agent_unavailable_detail">%1$s\nReply to try again.</string>
+    <string name="fail_open_countdown">Agent unavailable — the phone opens in %1$s</string>
+    <string name="err_no_key">No API key saved</string>
+    <string name="emergency">Emergency</string>
+    <string name="emergency_confirm">Tap again to open</string>
     <string name="agent_error">Couldn\'t reach the agent</string>
     <string name="agent_error_detail">%1$s\nSend a message to try again.</string>
     <string name="need_key_title">Add your API key to start</string>
@@ -36,6 +43,23 @@
     <string name="err_no_internet">No internet connection</string>
     <string name="err_timeout">The agent took too long to answer</string>
     <string name="decision_label">%1$s · %2$s · %3$s · %4$.1f s</string>
+
+    <!-- Agent instructions -->
+    <string name="instructions_title">Agent instructions</string>
+    <string name="instructions_save">Save (takes effect in 24 hours)</string>
+    <string name="instructions_reset">Reset to the built-in version (in 24 hours)</string>
+    <string name="instructions_cancel">Cancel the scheduled change</string>
+    <string name="instructions_scheduled">Saved. It takes effect in 24 hours.</string>
+    <string name="instructions_using_built_in">In use: the version built into this app (from GitHub).</string>
+    <string name="instructions_using_edited">In use: your edited version, since %1$s. Changes made on GitHub won\'t apply until you reset to the built-in version.</string>
+    <string name="instructions_no_pending">No change scheduled.</string>
+    <string name="instructions_pending">Your edit takes effect on %1$s.</string>
+    <string name="instructions_pending_reset">Reset to the built-in version on %1$s.</string>
+    <string name="instructions_status">%1$s\n%2$s\nEdits wait 24 hours so the rules can\'t be rewritten in a weak moment.</string>
+
+    <!-- Distracting apps -->
+    <string name="distracting_title">Distracting apps</string>
+    <string name="distracting_help">During a window the agent allowed for a task, opening a ticked app ends the window and brings the agent back. Windows allowed as dopamine time aren\'t interrupted.</string>
 
     <!-- About me -->
     <string name="about_me_title">About me (remembered facts)</string>
@@ -46,4 +70,7 @@
     <string name="channel_name">Unlock watcher</string>
     <string name="notification_title">Unlock Agent is on</string>
     <string name="notification_text">I\'ll show up when you unlock. Tap for settings.</string>
+    <string name="window_title">Allowed: %1$s</string>
+    <string name="window_title_plain">Allowed: 10-minute window</string>
+    <string name="window_text">The agent comes back when the time is up.</string>
 </resources>

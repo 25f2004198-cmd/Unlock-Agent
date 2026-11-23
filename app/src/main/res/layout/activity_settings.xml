@@ -89,11 +89,29 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/agent_title"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/btn_instructions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/instructions_title" />
+
+        <Button
+            android:id="@+id/btn_distracting"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/distracting_title" />
+
         <Button
             android:id="@+id/btn_about_me"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
             android:text="@string/about_me_title" />
 
         <TextView
@@ -102,6 +120,12 @@
             android:layout_marginTop="24dp"
             android:text="@string/testing_title"
             android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/btn_test_lock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/test_lock" />
 
         <Button
             android:id="@+id/btn_simulate_timer"

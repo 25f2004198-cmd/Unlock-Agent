@@ -57,6 +57,15 @@ class SettingsActivity : Activity() {
         btnUsage.setOnClickListener {
             startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
         }
+        findViewById<Button>(R.id.btn_instructions).setOnClickListener {
+            startActivity(Intent(this, InstructionsActivity::class.java))
+        }
+        findViewById<Button>(R.id.btn_distracting).setOnClickListener {
+            startActivity(Intent(this, DistractingAppsActivity::class.java))
+        }
+        findViewById<Button>(R.id.btn_test_lock).setOnClickListener {
+            UnlockService.testLock(this)
+        }
         findViewById<Button>(R.id.btn_about_me).setOnClickListener {
             startActivity(Intent(this, AboutMeActivity::class.java))
         }

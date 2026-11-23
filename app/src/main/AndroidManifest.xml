@@ -19,6 +19,11 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
+        <!-- Lets the app list and name launchable apps (distracting apps, window summary). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -26,7 +31,7 @@
         android:label="@string/app_name"
         android:theme="@style/AppTheme">
 
-        <!-- Agent chat: opened on every unlock and from the app icon. -->
+        <!-- Agent chat when opened from the app icon (unlocks use the lock overlay). -->
         <activity
             android:name=".ChatActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode"
@@ -44,6 +49,17 @@
             android:name=".SettingsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Agent instructions editor (changes apply after 24 hours). -->
+        <activity
+            android:name=".InstructionsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Choose distracting apps. -->
+        <activity
+            android:name=".DistractingAppsActivity"
+            android:exported="false" />
 
         <!-- Remembered facts with delete buttons. -->
         <activity

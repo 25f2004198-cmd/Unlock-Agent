@@ -9,6 +9,8 @@ data class AgentTag(
     val budgetMinutes: Int?,
     val dopamine: Boolean,
     val remember: String?,
+    /** What an allow window is for, e.g. "call mom". */
+    val purpose: String?,
     /** The message with the tag removed, as shown to the user. */
     val displayText: String,
 )
@@ -39,6 +41,7 @@ object TagParser {
             budgetMinutes = fields["budget"]?.let { Regex("""\d+""").find(it)?.value?.toIntOrNull() },
             dopamine = fields["dopamine"]?.lowercase() == "yes",
             remember = fields["remember"]?.takeIf { it.isNotEmpty() },
+            purpose = fields["purpose"]?.takeIf { it.isNotEmpty() },
             displayText = TAG.replace(raw, "").trim(),
         )
     }
