@@ -432,6 +432,49 @@
         "nice",
         "well"
       ]
+    },
+    {
+      "id": "danger-zone",
+      "ctx": {
+        "trigger": "danger_zone",
+        "time": "Mon 23 Nov, 21:56"
+      },
+      "say": null,
+      "decision": [
+        "talk"
+      ],
+      "max_words": 40,
+      "any_words": [
+        "plan",
+        "hour",
+        "tonight",
+        "instead"
+      ]
+    },
+    {
+      "id": "evening-review-saved",
+      "ctx": {
+        "trigger": "evening_review",
+        "time": "Mon 23 Nov, 22:31"
+      },
+      "history": [
+        [
+          "assistant",
+          "Quick review before bed. What went well today?\n[[decision=talk category=review mood=fine]]"
+        ],
+        [
+          "user",
+          "finished the SQL joins revision"
+        ],
+        [
+          "assistant",
+          "Good — that was the target. And what pulled you today?\n[[decision=talk category=review mood=fine]]"
+        ]
+      ],
+      "say": "youtube shorts after lunch, lost almost an hour",
+      "fields": [
+        "review"
+      ]
     }
   ]
 }

@@ -20,7 +20,7 @@ data class EventRow(val time: Long, val type: String, val detail: String?)
 
 /** Local SQLite log: sessions, the agent's recent messages, remembered facts, and events. */
 class Db private constructor(context: Context) :
-    SQLiteOpenHelper(context, "unlock_agent.db", null, 4) {
+    SQLiteOpenHelper(context, "unlock_agent.db", null, 5) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -32,13 +32,29 @@ class Db private constructor(context: Context) :
         createEvents(db)
         createUnlocks(db)
         createHistory(db)
+        createReviews(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createEvents(db)
         if (oldVersion < 3) createUnlocks(db)
         if (oldVersion < 4) createHistory(db)
+        if (oldVersion < 5) createReviews(db)
     }
+
+    /** Evening reviews: what went well, what pulled me. */
+    private fun createReviews(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, text TEXT NOT NULL)")
+    }
+
+    fun addReview(day: String, text: String) {
+        writableDatabase.insert("reviews", null, ContentValues().apply { put("day", day); put("text", text) })
+    }
+
+    fun review(day: String): String? =
+        readableDatabase.rawQuery("SELECT text FROM reviews WHERE day = ? ORDER BY id DESC LIMIT 1", arrayOf(day)).use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
 
     /** Long-term history: allow windows, a daily snapshot of the check-in values, and cached day stats. */
     private fun createHistory(db: SQLiteDatabase) {

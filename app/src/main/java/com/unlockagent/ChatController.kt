@@ -259,6 +259,7 @@ class ChatController(
         // Dopamine time only counts when the lock actually lets you in.
         if (tag.dopamine && lockMode && tag.decision == "allow") AppPrefs.addDopamineMinutes(context, tag.windowMinutes)
         tag.remember?.let { Db.get(context).addFact(it) }
+        tag.review?.let { Db.get(context).addReview(java.time.LocalDate.now().toString(), it) }
         Db.get(context).updateSession(sessionId, tag.decision, tag.category, tag.mood)
         TodayWidget.refresh(context)
         if (tag.decision != "talk") decided = true

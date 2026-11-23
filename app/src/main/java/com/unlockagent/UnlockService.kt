@@ -64,6 +64,7 @@ class UnlockService : Service() {
         watcher = AppWatcher(this, ::onAppSwitch)
         startInForeground()
         Watchdog.schedule(this)
+        Thread { runCatching { Nudges.scheduleAll(this) } }.start()
         Diagnostics.checkPreviousExit(this, versionCode())
         val filter = IntentFilter(Intent.ACTION_USER_PRESENT)
         if (Build.VERSION.SDK_INT >= 33) {

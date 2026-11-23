@@ -92,6 +92,11 @@
                 android:resource="@xml/widget_today_info" />
         </receiver>
 
+        <!-- Nudges: heads-up before the hardest hour, evening review, weekly reflection. -->
+        <receiver
+            android:name=".NudgeReceiver"
+            android:exported="false" />
+
         <!-- Morning check-in alarm. -->
         <receiver
             android:name=".CheckinReceiver"

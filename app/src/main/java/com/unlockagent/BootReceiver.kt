@@ -12,6 +12,7 @@ class BootReceiver : BroadcastReceiver() {
                 UnlockService.start(context)
                 Watchdog.schedule(context)
                 Checkin.schedule(context) // alarms are cleared by a reboot
+                Thread { Nudges.scheduleAll(context) }.start() // reads usage stats: off the main thread
             }
         }
     }

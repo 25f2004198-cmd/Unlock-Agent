@@ -59,6 +59,13 @@ class ChatActivity : Activity() {
         const val EXTRA_TRIGGER = "trigger"
         const val EXTRA_NEW_SESSION = "new_session"
 
+        /** From a nudge notification (danger_zone, evening_review, ...). */
+        fun triggerIntent(context: Context, trigger: String): Intent =
+            Intent(context, ChatActivity::class.java)
+                .putExtra(EXTRA_TRIGGER, trigger)
+                .putExtra(EXTRA_NEW_SESSION, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
         /** From the morning check-in notification. */
         fun checkinIntent(context: Context): Intent =
             Intent(context, ChatActivity::class.java)

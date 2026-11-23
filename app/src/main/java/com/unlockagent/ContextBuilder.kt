@@ -77,6 +77,7 @@ object ContextBuilder {
                 appendLine("patterns: ${Patterns.agentSummary(context, days) ?: "not enough data yet"}")
                 appendLine("ladders: ${Ladders.agentSummary(context, todayStats) ?: "starting after the first full day"}")
                 noticeNow(context, days, prevUnlock, now)?.let { appendLine("notice_now: $it") }
+                Weekly.agentLine(context)?.let { appendLine("experiment: $it") }
             } catch (e: Exception) {
                 appendLine("patterns: unavailable")
             }
@@ -84,6 +85,7 @@ object ContextBuilder {
                 val at = Instant.ofEpochMilli(e.time).atZone(zone).format(LOG_FMT)
                 "$at — ${e.type}" + (e.detail?.let { " — $it" } ?: "")
             })
+            Db.get(context).review(LocalDate.now().minusDays(1).toString())?.let { appendLine("yesterday_review: $it") }
             appendList("about_me", facts.map { it.text })
             appendList("recent_log", sessions.reversed().map { s ->
                 val at = Instant.ofEpochMilli(s.time).atZone(zone).format(LOG_FMT)

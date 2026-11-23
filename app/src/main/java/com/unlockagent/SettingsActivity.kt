@@ -212,6 +212,16 @@ class SettingsActivity : Activity() {
             Checkin.setTime(this, Schedule.OFF)
             refreshRoutine()
         }
+        listOf(
+            R.id.btn_nudge_heads_up to Nudges.Kind.HEADS_UP,
+            R.id.btn_nudge_evening to Nudges.Kind.EVENING,
+            R.id.btn_nudge_weekly to Nudges.Kind.WEEKLY,
+        ).forEach { (id, kind) ->
+            findViewById<Button>(id).setOnClickListener {
+                Nudges.setEnabled(this, kind, !Nudges.enabled(this, kind))
+                refreshRoutine()
+            }
+        }
         refreshRoutine()
     }
 
@@ -236,6 +246,10 @@ class SettingsActivity : Activity() {
             getString(R.string.checkin_label, if (checkin == Schedule.OFF) getString(R.string.off) else Schedule.format(checkin))
         findViewById<Button>(R.id.btn_checkin_off).visibility =
             if (checkin != Schedule.OFF) android.view.View.VISIBLE else android.view.View.GONE
+        fun onOff(kind: Nudges.Kind) = getString(if (Nudges.enabled(this, kind)) R.string.on else R.string.off)
+        findViewById<Button>(R.id.btn_nudge_heads_up).text = getString(R.string.nudge_heads_up, onOff(Nudges.Kind.HEADS_UP))
+        findViewById<Button>(R.id.btn_nudge_evening).text = getString(R.string.nudge_evening, onOff(Nudges.Kind.EVENING))
+        findViewById<Button>(R.id.btn_nudge_weekly).text = getString(R.string.nudge_weekly, onOff(Nudges.Kind.WEEKLY))
     }
 
     private fun setStep(button: Button, done: Boolean, label: Int) {

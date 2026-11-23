@@ -101,14 +101,33 @@ They also run on GitHub whenever the prompt or the tests change, once you add yo
 repository secret named `GEMINI_API_KEY` (Settings → Secrets and variables → Actions). Results
 show in the run's summary. Replies vary, so a single failure is worth a look, not a panic.
 
+## Patterns, ladders and insights
+
+- **Pattern engine**: from usage access, Essence reads your unlocks, screen on/off and app use
+  for each day (Android keeps about 10 days; Essence saves daily summaries so history builds up)
+  and works out: typical time between unlocks, longest phone-free stretch, bursts (6+ unlocks
+  in 30 min), autopilot checks (unlocked, opened nothing), first app after unlocking, 30+ minute
+  slides into one app, first and last pickup, night use, and whether task windows kept to their
+  purpose. The agent gets a short `patterns` summary and the one thing that matters right now
+  (`notice_now`), e.g. "Three minutes since the last one — your goal is ten."
+- **Ladders** move automatically: up a level after hitting the goal on 3 of 5 days, back a level
+  after 3 misses. Time between unlocks (5 → 10 → 15 → 20 → 30 → 45 → 60 → 90 → 120 min), daily
+  screen time (down 30 min at a time to 1 h), screen time after bedtime (60 → … → 0 min) and the
+  longest phone-free stretch (20 → … → 180 min). Each starts just above where you are now.
+- **Settings → Insights**: today vs your usual, ladders, a heatmap of when you unlock (day × hour),
+  unlocks and screen time per day, this week's patterns, time-sink apps, decisions, and the
+  **weekly reflection**: the agent writes it from this week's numbers (never your chats) and
+  suggests one **experiment**; start it and Insights shows the before/after after 7 days.
+- **Nudges**: a heads-up 5 minutes before your hardest hour, a 1-minute **evening review** before
+  bedtime (saved, and used in the next morning's check-in), and the weekly reflection on Sunday
+  evenings. Each can be turned off in Settings → Routine.
+
 ## Routine, insights and the widget
 
 - **Settings → Routine**: your **bedtime** (default 23:00–06:00, the agent's "night") and
   **focus hours** (study time, when the agent is firmer). Changes take effect **from tomorrow**,
   so the rules can't be loosened in a weak moment. **Morning check-in**: pick a time and you get
   a notification that opens the chat for the daily check-in (skipped if it's already done).
-- **Settings → This week**: unlocks and screen time per day, how often you held the line,
-  your worst hours, and bypasses.
 - **Home-screen widget "Today"**: long-press the home screen → Widgets → Essence. Shows today's
   target, dopamine time used of the budget, and unlocks; tap it to open the chat.
 - **Voice replies**: allow the microphone in Settings (step 5) and a mic button appears in the
