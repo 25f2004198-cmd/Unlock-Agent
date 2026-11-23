@@ -12,6 +12,8 @@ import android.view.View
  */
 class ChatActivity : Activity() {
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(ThemePref.wrap(newBase))
+
     private lateinit var chat: ChatController
 
     override fun onCreate(savedInstanceState: Bundle?) {

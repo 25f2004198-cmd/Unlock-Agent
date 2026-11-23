@@ -89,6 +89,7 @@ uninstalling, and Safe Mode (hold power, then long-press **Power off**).
 
 ## Other settings
 
+- **Settings → Appearance**: Dark (default), Light, or follow the phone's setting.
 - **Settings → Distracting apps**: tick the apps that end a task window early.
 - **Settings → About me**: facts the agent remembered, each with a **Delete** button.
 - **Settings → Testing → Show the lock now** shows the lock as if you had just unlocked;

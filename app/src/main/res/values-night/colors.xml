@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark mode: warm charcoal, soft off-white text, a slightly brighter terracotta. -->
+<resources>
+    <color name="bg">#FF262624</color>
+    <color name="surface">#FF30302E</color>
+    <color name="user_bubble">#FF3A3935</color>
+    <color name="text">#FFF0EEE6</color>
+    <color name="muted">#FFA29F96</color>
+    <color name="accent">#FFD97757</color>
+    <color name="stroke">#FF45443F</color>
+</resources>

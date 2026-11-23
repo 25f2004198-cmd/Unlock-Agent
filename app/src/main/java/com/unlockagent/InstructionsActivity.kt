@@ -1,6 +1,7 @@
 package com.unlockagent
 
 import android.app.Activity
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -15,6 +16,8 @@ import java.util.Date
  * (see [PromptStore]), so the rules can't be rewritten in a craving moment.
  */
 class InstructionsActivity : Activity() {
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(ThemePref.wrap(newBase))
 
     private lateinit var status: TextView
     private lateinit var editor: EditText

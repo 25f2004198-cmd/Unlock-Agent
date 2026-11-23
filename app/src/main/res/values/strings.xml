@@ -19,6 +19,10 @@
     <string name="btn_battery">3. Don\'t limit battery for this app</string>
     <string name="btn_usage">4. Allow usage access</string>
     <string name="step_done">✓ %1$s</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_system">Follow phone setting</string>
     <string name="testing_title">Testing</string>
     <string name="test_lock">Show the lock now</string>
     <string name="agent_title">Agent</string>

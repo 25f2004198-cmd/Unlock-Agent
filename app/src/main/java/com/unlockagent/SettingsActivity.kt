@@ -1,6 +1,7 @@
 package com.unlockagent
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -10,11 +11,14 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Button
 import android.widget.EditText
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 
 /** API key, one-time permissions, and links to the chat and the about-me list. */
 class SettingsActivity : Activity() {
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(ThemePref.wrap(newBase))
 
     private lateinit var status: TextView
     private lateinit var keyInput: EditText
@@ -56,6 +60,25 @@ class SettingsActivity : Activity() {
         }
         btnUsage.setOnClickListener {
             startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        }
+        val appearance = findViewById<RadioGroup>(R.id.appearance)
+        appearance.check(
+            when (ThemePref.mode(this)) {
+                ThemePref.LIGHT -> R.id.appearance_light
+                ThemePref.SYSTEM -> R.id.appearance_system
+                else -> R.id.appearance_dark
+            }
+        )
+        appearance.setOnCheckedChangeListener { _, id ->
+            val mode = when (id) {
+                R.id.appearance_light -> ThemePref.LIGHT
+                R.id.appearance_system -> ThemePref.SYSTEM
+                else -> ThemePref.DARK
+            }
+            if (mode != ThemePref.mode(this)) {
+                ThemePref.setMode(this, mode)
+                recreate() // the chat and the lock pick it up the next time they open
+            }
         }
         findViewById<Button>(R.id.btn_instructions).setOnClickListener {
             startActivity(Intent(this, InstructionsActivity::class.java))

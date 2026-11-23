@@ -15,10 +15,9 @@ import android.view.WindowManager
  * agent's decision or the fail-open countdown do.
  */
 class LockOverlay(
-    context: Context,
+    private val context: Context,
     private val onEnd: (ChatController.Outcome) -> Unit,
 ) {
-    private val themed = ContextThemeWrapper(context, R.style.AppTheme)
     private val wm = context.getSystemService(WindowManager::class.java)
     private var controller: ChatController? = null
     private var attached = false
@@ -52,6 +51,8 @@ class LockOverlay(
     }
 
     private fun create(): ChatController {
+        // Built each time the lock appears, so it follows the current Appearance setting.
+        val themed = ContextThemeWrapper(ThemePref.wrap(context), R.style.AppTheme)
         val view = LayoutInflater.from(themed).inflate(R.layout.activity_chat, null)
         Ui.fitOverlay(view)
         val c = ChatController(themed, view, lockMode = true, host = object : ChatController.Host {

@@ -1,6 +1,7 @@
 package com.unlockagent
 
 import android.app.Activity
+import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
@@ -9,6 +10,8 @@ import android.widget.TextView
 
 /** Lists the facts the agent remembered (about_me), each with a delete button. */
 class AboutMeActivity : Activity() {
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(ThemePref.wrap(newBase))
 
     private lateinit var list: LinearLayout
 

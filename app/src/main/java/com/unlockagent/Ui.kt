@@ -26,9 +26,10 @@ object Ui {
             root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) {
                     // Dark status/navigation icons on the light background.
-                    val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                    val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                         WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                    v.windowInsetsController?.setSystemBarsAppearance(light, light)
+                    val value = if (ThemePref.isDark(v.context)) 0 else mask
+                    v.windowInsetsController?.setSystemBarsAppearance(value, mask)
                 }
 
                 override fun onViewDetachedFromWindow(v: View) = Unit

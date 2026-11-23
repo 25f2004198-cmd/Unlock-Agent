@@ -1,6 +1,7 @@
 package com.unlockagent
 
 import android.app.Activity
+import android.content.Context
 import android.os.Bundle
 import android.widget.CheckBox
 import android.widget.LinearLayout
@@ -8,6 +9,8 @@ import android.widget.TextView
 
 /** Choose which apps end a task window early. Ticked apps are listed first. */
 class DistractingAppsActivity : Activity() {
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(ThemePref.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
