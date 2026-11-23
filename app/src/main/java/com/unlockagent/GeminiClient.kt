@@ -33,7 +33,8 @@ object GeminiClient {
 
     private class TryNextModel(message: String) : Exception(message)
 
-    fun send(apiKey: String, system: String, messages: List<ChatMessage>): AgentReply {
+    /** [onRateLimited] is called for each model that answers 429 (free-tier limit reached). */
+    fun send(apiKey: String, system: String, messages: List<ChatMessage>, onRateLimited: () -> Unit = {}): AgentReply {
         val deadline = System.currentTimeMillis() + TOTAL_BUDGET_MS
         var lastError = "no model available"
         for (attempt in ATTEMPTS) {
@@ -43,10 +44,12 @@ object GeminiClient {
                 return call(attempt.model, minOf(attempt.timeoutMs, remaining), apiKey, system, messages)
             } catch (e: TryNextModel) {
                 lastError = e.message ?: lastError
+                if (lastError.contains("HTTP 429")) onRateLimited()
             } catch (e: SocketTimeoutException) {
                 lastError = "${attempt.model}: too slow"
             }
         }
+        if (lastError.contains("HTTP 429")) throw ApiException("Gemini's free daily limit is used up ($lastError)")
         throw ApiException("Gemini is busy right now ($lastError)")
     }
 

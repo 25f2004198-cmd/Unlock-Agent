@@ -63,6 +63,8 @@ class UnlockService : Service() {
         lock = LockOverlay(this, ::onLockEnded)
         watcher = AppWatcher(this, ::onAppSwitch)
         startInForeground()
+        Watchdog.schedule(this)
+        Diagnostics.checkPreviousExit(this, versionCode())
         val filter = IntentFilter(Intent.ACTION_USER_PRESENT)
         if (Build.VERSION.SDK_INT >= 33) {
             // USER_PRESENT is a protected broadcast: only the system can send it.
@@ -94,6 +96,9 @@ class UnlockService : Service() {
 
     private fun onUnlock() {
         AppPrefs.recordUnlock(this)
+        // Log (once) if the lock or the app watching was switched off, for the agent to see.
+        Diagnostics.checkPermission(this, Settings.canDrawOverlays(this), Diagnostics.EV_LOCK_PERMISSION_OFF)
+        Diagnostics.checkPermission(this, ScreenTime.hasAccess(this), Diagnostics.EV_USAGE_ACCESS_OFF)
         if (AllowWindow.isRunning(this)) {
             // Unlocking again inside an allowed window is fine, unless it has run out while
             // the phone slept (timers don't tick in deep sleep).
@@ -129,7 +134,7 @@ class UnlockService : Service() {
         when (outcome) {
             is ChatController.Outcome.Allow -> {
                 val tag = outcome.tag
-                AllowWindow.start(this, tag.purpose, tag.category, tag.dopamine)
+                AllowWindow.start(this, tag.purpose, tag.category, tag.dopamine, tag.windowMinutes)
                 scheduleWindowEnd()
                 watcher.start()
             }
@@ -168,6 +173,15 @@ class UnlockService : Service() {
         watcher.stop()
         AllowWindow.finish(this, watcher.summary(), switchedTo)
         updateNotification()
+    }
+
+    private fun versionCode(): Long {
+        @Suppress("DEPRECATION")
+        val info = packageManager.getPackageInfo(packageName, 0)
+        return if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else {
+            @Suppress("DEPRECATION")
+            info.versionCode.toLong()
+        }
     }
 
     private fun screenOnAndUnlocked(): Boolean {

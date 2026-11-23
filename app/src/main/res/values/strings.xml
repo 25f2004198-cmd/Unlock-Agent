@@ -24,6 +24,10 @@
     <string name="appearance_light">Light</string>
     <string name="appearance_system">Follow phone setting</string>
     <string name="testing_title">Testing</string>
+    <string name="diagnostics_title">Diagnostics</string>
+    <string name="diagnostics_copy">Copy all (to send for help)</string>
+    <string name="diagnostics_copied">Copied</string>
+    <string name="diagnostics_clear_crashes">Clear the crash log</string>
     <string name="test_lock">Show the lock now</string>
     <string name="agent_title">Agent</string>
     <string name="version_label">Build %1$d (version %2$s)</string>
@@ -73,6 +77,6 @@
     <string name="notification_title">You</string>
     <string name="notification_text">I\'ll show up when you unlock. Tap for settings.</string>
     <string name="window_title">Allowed: %1$s</string>
-    <string name="window_title_plain">Allowed: 10-minute window</string>
+    <string name="window_title_plain">Allowed window</string>
     <string name="window_text">The agent comes back when the time is up.</string>
 </resources>

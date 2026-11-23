@@ -61,6 +61,10 @@ object ContextBuilder {
             appendLine("dopamine_budget_today: ${budget?.let { "$it min" } ?: "not set"}")
             appendLine("dopamine_used_today: ${AppPrefs.dopamineUsedMinutes(context)} min")
             appendWindow(context, zone)
+            appendList("bypass_events_24h", db.events(now - 24 * 60 * 60_000L, 10).reversed().map { e ->
+                val at = Instant.ofEpochMilli(e.time).atZone(zone).format(LOG_FMT)
+                "$at — ${e.type}" + (e.detail?.let { " — $it" } ?: "")
+            })
             appendList("about_me", facts.map { it.text })
             appendList("recent_log", sessions.reversed().map { s ->
                 val at = Instant.ofEpochMilli(s.time).atZone(zone).format(LOG_FMT)
@@ -82,7 +86,7 @@ object ContextBuilder {
         val end = Instant.ofEpochMilli(w.endMs).atZone(zone).format(CLOCK_FMT)
         val purpose = w.purpose?.let { "\"$it\"" } ?: "no purpose given"
         val how = w.switchedTo?.let { "ended early: switched to $it" } ?: "timer ran out"
-        appendLine("last_window: for $purpose (${w.category ?: "unknown"}), $start–$end, $how")
+        appendLine("last_window: for $purpose (${w.category ?: "unknown"}), ${w.minutes} min, $start–$end, $how")
         appendLine("apps_used_in_window: ${w.apps ?: "none recorded"}")
     }
 

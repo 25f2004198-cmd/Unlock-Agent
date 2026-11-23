@@ -3,21 +3,23 @@ package com.unlockagent
 import android.content.Context
 
 /**
- * The 10-minute window the agent grants with `allow`, and a summary of the last one
+ * The window (10 minutes unless the agent picks another length) granted with `allow`, and a summary of the last one
  * (what it was for, which apps were used, how it ended) for the next CONTEXT.
  */
 object AllowWindow {
-    const val MINUTES = 10
+    const val DEFAULT_MINUTES = 10
+    const val MAX_MINUTES = 30
     private const val FILE = "allow_window"
 
     private fun p(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun start(context: Context, purpose: String?, category: String?, dopamine: Boolean) {
+    fun start(context: Context, purpose: String?, category: String?, dopamine: Boolean, minutes: Int) {
         val now = System.currentTimeMillis()
         p(context).edit()
             .putBoolean("running", true)
             .putLong("start", now)
-            .putLong("until", now + MINUTES * 60_000L)
+            .putLong("until", now + minutes * 60_000L)
+            .putInt("minutes", minutes)
             .putString("purpose", purpose)
             .putString("category", category)
             .putBoolean("dopamine", dopamine)
@@ -44,6 +46,7 @@ object AllowWindow {
             .putBoolean("running", false)
             .putString("last_purpose", prefs.getString("purpose", null))
             .putString("last_category", prefs.getString("category", null))
+            .putInt("last_minutes", prefs.getInt("minutes", DEFAULT_MINUTES))
             .putLong("last_start", prefs.getLong("start", 0L))
             .putLong("last_end", System.currentTimeMillis())
             .putString("last_apps", appsUsed)
@@ -70,6 +73,7 @@ object AllowWindow {
     data class Summary(
         val purpose: String?,
         val category: String?,
+        val minutes: Int,
         val startMs: Long,
         val endMs: Long,
         val apps: String?,
@@ -83,6 +87,7 @@ object AllowWindow {
         return Summary(
             purpose = prefs.getString("last_purpose", null),
             category = prefs.getString("last_category", null),
+            minutes = prefs.getInt("last_minutes", DEFAULT_MINUTES),
             startMs = prefs.getLong("last_start", 0L),
             endMs = end,
             apps = prefs.getString("last_apps", null),

@@ -16,9 +16,11 @@ data class SessionRow(
 
 data class Fact(val id: Long, val text: String)
 
-/** Local SQLite log: sessions, the agent's recent messages, and remembered facts. */
+data class EventRow(val time: Long, val type: String, val detail: String?)
+
+/** Local SQLite log: sessions, the agent's recent messages, remembered facts, and events. */
 class Db private constructor(context: Context) :
-    SQLiteOpenHelper(context, "unlock_agent.db", null, 1) {
+    SQLiteOpenHelper(context, "unlock_agent.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -27,9 +29,39 @@ class Db private constructor(context: Context) :
         )
         db.execSQL("CREATE TABLE agent_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL, text TEXT NOT NULL)")
         db.execSQL("CREATE TABLE facts (id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL, text TEXT NOT NULL)")
+        createEvents(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) createEvents(db)
+    }
+
+    /** Bypasses and app problems (force stops, permission changes, fail-opens, ...). */
+    private fun createEvents(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, time INTEGER NOT NULL, type TEXT NOT NULL, detail TEXT)")
+    }
+
+    // --- Events ---
+    fun addEvent(type: String, detail: String?, time: Long = System.currentTimeMillis()) {
+        val v = ContentValues().apply {
+            put("time", time)
+            put("type", type)
+            put("detail", detail)
+        }
+        writableDatabase.insert("events", null, v)
+    }
+
+    /** Events since [sinceMs], newest first. */
+    fun events(sinceMs: Long, limit: Int = 50): List<EventRow> {
+        val out = mutableListOf<EventRow>()
+        readableDatabase.rawQuery(
+            "SELECT time, type, detail FROM events WHERE time >= ? ORDER BY time DESC LIMIT ?",
+            arrayOf(sinceMs.toString(), limit.toString())
+        ).use { c ->
+            while (c.moveToNext()) out += EventRow(c.getLong(0), c.getString(1), if (c.isNull(2)) null else c.getString(2))
+        }
+        return out
+    }
 
     // --- Sessions ---
     fun startSession(trigger: String): Long {

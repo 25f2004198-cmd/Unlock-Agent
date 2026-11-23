@@ -70,6 +70,7 @@ class ChatController(
     private var typingAnimation: ValueAnimator? = null
     private var countdownView: TextView? = null
     private var countdownEndsAt = 0L
+    private var failReason: String? = null
 
     init {
         sendButton.setOnClickListener { onSend() }
@@ -129,7 +130,7 @@ class ChatController(
             val result = if (key == null) {
                 Result.failure<AgentReply>(ApiException(str(R.string.err_no_key)))
             } else {
-                runCatching { Agent.send(key, PromptStore.active(context), listOf(ChatMessage("user", contextBlock))) }
+                runCatching { Agent.send(context, key, PromptStore.active(context), listOf(ChatMessage("user", contextBlock))) }
             }
             main.post {
                 if (token != sessionToken || destroyed) {
@@ -166,7 +167,7 @@ class ChatController(
         showTyping()
         setInputEnabled(false)
         executor.execute {
-            val result = runCatching { Agent.send(key, PromptStore.active(context), messages) }
+            val result = runCatching { Agent.send(context, key, PromptStore.active(context), messages) }
             main.post {
                 if (token == sessionToken && !destroyed) onReply(result, SystemClock.elapsedRealtime() - started)
             }
@@ -197,7 +198,7 @@ class ChatController(
         tag.target?.let { AppPrefs.setTarget(context, it) }
         tag.budgetMinutes?.let { AppPrefs.setBudgetMinutes(context, it) }
         // Dopamine time only counts when the lock actually lets you in.
-        if (tag.dopamine && lockMode && tag.decision == "allow") AppPrefs.addDopamineMinutes(context, AllowWindow.MINUTES)
+        if (tag.dopamine && lockMode && tag.decision == "allow") AppPrefs.addDopamineMinutes(context, tag.windowMinutes)
         tag.remember?.let { Db.get(context).addFact(it) }
         Db.get(context).updateSession(sessionId, tag.decision, tag.category, tag.mood)
         if (tag.decision != "talk") decided = true
@@ -210,6 +211,7 @@ class ChatController(
      */
     private fun fail(reason: String) {
         Log.w(TAG, "Agent failed: $reason")
+        failReason = reason
         stopTyping()
         if (lockMode) {
             if (countdownView == null) {
@@ -233,6 +235,7 @@ class ChatController(
         if (left <= 0) {
             stopCountdown()
             Db.get(context).updateSession(sessionId, "fail_open")
+            Diagnostics.event(context, Diagnostics.EV_FAIL_OPEN, "opened after 2 minutes: ${failReason ?: "agent unreachable"}")
             decided = true
             closing = true
             host.end(Outcome.FailOpen)

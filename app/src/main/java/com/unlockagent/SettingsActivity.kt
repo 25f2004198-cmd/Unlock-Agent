@@ -86,6 +86,9 @@ class SettingsActivity : Activity() {
         findViewById<Button>(R.id.btn_distracting).setOnClickListener {
             startActivity(Intent(this, DistractingAppsActivity::class.java))
         }
+        findViewById<Button>(R.id.btn_diagnostics).setOnClickListener {
+            startActivity(Intent(this, DiagnosticsActivity::class.java))
+        }
         findViewById<Button>(R.id.btn_test_lock).setOnClickListener {
             UnlockService.testLock(this)
         }

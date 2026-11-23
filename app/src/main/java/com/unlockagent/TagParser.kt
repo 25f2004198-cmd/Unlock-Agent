@@ -11,6 +11,8 @@ data class AgentTag(
     val remember: String?,
     /** What an allow window is for, e.g. "call mom". */
     val purpose: String?,
+    /** Length of an allow window (1-30, default 10). */
+    val windowMinutes: Int,
     /** The message with the tag removed, as shown to the user. */
     val displayText: String,
 )
@@ -42,6 +44,8 @@ object TagParser {
             dopamine = fields["dopamine"]?.lowercase() == "yes",
             remember = fields["remember"]?.takeIf { it.isNotEmpty() },
             purpose = fields["purpose"]?.takeIf { it.isNotEmpty() },
+            windowMinutes = fields["minutes"]?.let { Regex("""\d+""").find(it)?.value?.toIntOrNull() }
+                ?.coerceIn(1, AllowWindow.MAX_MINUTES) ?: AllowWindow.DEFAULT_MINUTES,
             displayText = TAG.replace(raw, "").trim(),
         )
     }
