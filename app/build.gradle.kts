@@ -1,3 +1,7 @@
+// Build number = the GitHub Actions run number (1 for local builds). It must keep growing so
+// each APK installs as an update; renaming the workflow file would restart the count.
+val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -11,8 +15,8 @@ android {
         applicationId = "com.unlockagent"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = buildNumber
+        versionName = "0.1.$buildNumber"
     }
 
     signingConfigs {

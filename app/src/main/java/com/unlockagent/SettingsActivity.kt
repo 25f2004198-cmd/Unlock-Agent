@@ -35,6 +35,7 @@ class SettingsActivity : Activity() {
         btnNotifications = findViewById(R.id.btn_notifications)
         btnBattery = findViewById(R.id.btn_battery)
         btnUsage = findViewById(R.id.btn_usage)
+        showVersion()
 
         findViewById<Button>(R.id.btn_save_key).setOnClickListener {
             AppPrefs.setApiKey(this, keyInput.text.toString())
@@ -101,6 +102,17 @@ class SettingsActivity : Activity() {
                 else -> R.string.status_ready
             }
         )
+    }
+
+    /** Shows the build number so it's easy to tell which APK is installed. */
+    private fun showVersion() {
+        @Suppress("DEPRECATION")
+        val info = packageManager.getPackageInfo(packageName, 0)
+        val build = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode.toInt() else {
+            @Suppress("DEPRECATION")
+            info.versionCode
+        }
+        findViewById<TextView>(R.id.version).text = getString(R.string.version_label, build, info.versionName)
     }
 
     private fun setStep(button: Button, done: Boolean, label: Int) {

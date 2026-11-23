@@ -21,6 +21,7 @@
     <string name="btn_usage">4. Allow usage access</string>
     <string name="step_done">✓ %1$s</string>
     <string name="open_chat">Open chat</string>
+    <string name="version_label">Build %1$d (version %2$s)</string>
 
     <!-- Chat -->
     <string name="settings">Settings</string>

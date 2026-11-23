@@ -19,7 +19,9 @@ agent chat opens, asks why you're picking up the phone, and decides `allow`, `no
    (it's a debug build, so it isn't Play-signed).
 
 To update, download and install the newest APK the same way; it installs over the old one
-and keeps your settings. All builds are signed with the same debug key
+and keeps your settings. Each APK has a build number (the GitHub Actions run number): the
+release notes say which build is on the release page, and the top of the app's **Settings**
+screen shows which build is installed. All builds are signed with the same debug key
 (`app/debug.keystore`, a throwaway debug-only key), and the build checks this every time.
 
 > If the repository is private, you need to be signed in to GitHub in the phone's browser

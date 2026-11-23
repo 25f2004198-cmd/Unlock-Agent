@@ -52,6 +52,6 @@ jobs:
           gh release delete latest --cleanup-tag --yes || true
           gh release create latest unlock-agent-debug.apk \
             --title "latest" \
-            --notes "Debug build of ${GITHUB_SHA::7} ($(date -u +'%Y-%m-%d %H:%M UTC'))" \
+            --notes "Build ${GITHUB_RUN_NUMBER} (version 0.1.${GITHUB_RUN_NUMBER}) · commit ${GITHUB_SHA::7} · $(date -u +'%Y-%m-%d %H:%M UTC')" \
             --target "$GITHUB_SHA" \
             --latest
