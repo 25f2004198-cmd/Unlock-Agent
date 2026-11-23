@@ -68,9 +68,11 @@ the error and lets you try again instead of closing.
   target and dopamine budget, remembered facts, the agent's recent messages) as the first
   message, with `agent_system_prompt.md` as the system prompt. The whole session's messages
   are sent on every turn.
-- **Gemini keys:** `gemini-flash-latest`, falling back to `gemini-3.5-flash` and then
-  `gemini-flash-lite-latest` when a model is busy (503), rate-limited (429) or retired (404).
-  1024 max output tokens, because Gemini's thinking counts toward that limit.
+- **Gemini keys:** `gemini-flash-lite-latest` (about 1 second per reply in testing), falling
+  back to `gemini-3.1-flash-lite` and then `gemini-3.5-flash` when a model is busy (503),
+  rate-limited (429), retired (404) or too slow (10 s per lite model, 30 s in total).
+  The full Flash models took 15-60 seconds on the free tier, so they're only the last resort.
+  1024 max output tokens, because thinking (on models that think) counts toward that limit.
 - **Claude keys** (`sk-ant-…`): `claude-haiku-5-5`, 300 max tokens, thinking turned off so the
   short replies always have room for the decision tag.
 - The agent ends every message with a tag like
@@ -85,7 +87,7 @@ the error and lets you try again instead of closing.
 - `app/src/main/java/com/unlockagent/SettingsActivity.kt` — API key and permissions
 - `app/src/main/java/com/unlockagent/AboutMeActivity.kt` — remembered facts with delete buttons
 - `app/src/main/java/com/unlockagent/Agent.kt` — picks Gemini or Claude from the saved key
-- `app/src/main/java/com/unlockagent/GeminiClient.kt` — Gemini API call with model fallback (HttpURLConnection + org.json)
+- `app/src/main/java/com/unlockagent/GeminiClient.kt` — Gemini API call with model and time-limit fallback (HttpURLConnection + org.json)
 - `app/src/main/java/com/unlockagent/ClaudeClient.kt` — Claude Messages API call (HttpURLConnection + org.json)
 - `app/src/main/java/com/unlockagent/ContextBuilder.kt` — builds the CONTEXT block
 - `app/src/main/java/com/unlockagent/TagParser.kt` — reads and hides the `[[...]]` decision tag

@@ -3,37 +3,54 @@ package com.unlockagent
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
 
 /** Minimal Gemini API client (generateContent). Blocking: call it off the main thread. */
 object GeminiClient {
     private const val BASE = "https://generativelanguage.googleapis.com/v1beta/models/"
 
-    /**
-     * Tried in order. Free-tier models are often briefly overloaded (503) or rate limited (429),
-     * and old ones get retired (404), so the next model is tried when that happens.
-     */
-    private val MODELS = listOf("gemini-flash-latest", "gemini-3.5-flash", "gemini-flash-lite-latest")
+    private class Attempt(val model: String, val timeoutMs: Int)
 
-    // Gemini thinks before answering and that counts toward this limit (~400 tokens in testing),
-    // so it's higher than the Claude limit to leave room for the reply and its decision tag.
+    /**
+     * Tried in order. In testing the "lite" models answered in about 1 second, while the
+     * full Flash models took 15-60 seconds or returned "high demand" (503) on the free tier.
+     * A model that is overloaded (503), rate limited (429), retired (404) or too slow is
+     * skipped for the next one.
+     */
+    private val ATTEMPTS = listOf(
+        Attempt("gemini-flash-lite-latest", 10_000),
+        Attempt("gemini-3.1-flash-lite", 10_000),
+        Attempt("gemini-3.5-flash", 20_000),
+    )
+
+    /** Give up (and fail open after an unlock) once this much time has passed. */
+    private const val TOTAL_BUDGET_MS = 30_000L
+
+    // Some Gemini models think before answering and that counts toward this limit (~450 tokens
+    // in testing), so it's higher than the Claude limit to leave room for the reply and its tag.
     private const val MAX_OUTPUT_TOKENS = 1024
 
     private class TryNextModel(message: String) : Exception(message)
 
     fun send(apiKey: String, system: String, messages: List<ChatMessage>): String {
+        val deadline = System.currentTimeMillis() + TOTAL_BUDGET_MS
         var lastError = "no model available"
-        for (model in MODELS) {
+        for (attempt in ATTEMPTS) {
+            val remaining = (deadline - System.currentTimeMillis()).toInt()
+            if (remaining < 3_000) break
             try {
-                return call(model, apiKey, system, messages)
+                return call(attempt.model, minOf(attempt.timeoutMs, remaining), apiKey, system, messages)
             } catch (e: TryNextModel) {
                 lastError = e.message ?: lastError
+            } catch (e: SocketTimeoutException) {
+                lastError = "${attempt.model}: too slow"
             }
         }
         throw ApiException("Gemini is busy right now ($lastError)")
     }
 
-    private fun call(model: String, apiKey: String, system: String, messages: List<ChatMessage>): String {
+    private fun call(model: String, timeoutMs: Int, apiKey: String, system: String, messages: List<ChatMessage>): String {
         val contents = JSONArray()
         messages.forEach { m ->
             contents.put(
@@ -50,8 +67,8 @@ object GeminiClient {
         val conn = URL("$BASE$model:generateContent").openConnection() as HttpURLConnection
         try {
             conn.requestMethod = "POST"
-            conn.connectTimeout = 15_000
-            conn.readTimeout = 30_000
+            conn.connectTimeout = minOf(10_000, timeoutMs)
+            conn.readTimeout = timeoutMs
             conn.doOutput = true
             conn.setRequestProperty("x-goog-api-key", apiKey)
             conn.setRequestProperty("content-type", "application/json")
