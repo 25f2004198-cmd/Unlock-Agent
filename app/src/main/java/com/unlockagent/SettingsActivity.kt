@@ -60,8 +60,8 @@ class SettingsActivity : Activity() {
         findViewById<Button>(R.id.btn_about_me).setOnClickListener {
             startActivity(Intent(this, AboutMeActivity::class.java))
         }
-        findViewById<Button>(R.id.btn_open_chat).setOnClickListener {
-            startActivity(Intent(this, ChatActivity::class.java))
+        findViewById<Button>(R.id.btn_simulate_timer).setOnClickListener {
+            startActivity(ChatActivity.timerEndedIntent(this))
         }
     }
 
@@ -80,7 +80,7 @@ class SettingsActivity : Activity() {
         keyStatus.text = if (key == null) {
             getString(R.string.key_missing)
         } else {
-            getString(R.string.key_present, key.takeLast(4))
+            getString(R.string.key_present, Agent.provider(key).label, key.takeLast(4))
         }
 
         val overlay = Settings.canDrawOverlays(this)

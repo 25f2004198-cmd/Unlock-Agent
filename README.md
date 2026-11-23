@@ -6,7 +6,7 @@ agent chat opens, asks why you're picking up the phone, and decides `allow`, `no
 [`latest` release](../../releases/tag/latest). Nothing needs to be built locally.
 
 **This is a test version: there is no hard lock yet.** You can always leave the chat with
-**Skip (test mode)**, Back or Home.
+Back or Home.
 
 ## Install the APK on your phone
 
@@ -29,10 +29,13 @@ screen shows which build is installed. All builds are signed with the same debug
 
 ## Set up (once)
 
-Open **Unlock Agent**. The first time, it opens **Settings**:
+Open **Unlock Agent**. It opens on the chat, which asks for an API key the first time:
+tap that message (or the icon at the top right) to open **Settings**.
 
-1. **Anthropic API key**: paste your key and tap **Save key**. It's stored only in the app's
-   private storage on the phone, never in this repo.
+1. **API key**: paste a **Gemini** key (from Google AI Studio) or a **Claude** key (from the
+   Anthropic Console, starting `sk-ant-`) and tap **Save key**. The app picks the provider
+   from the key, and shows which one it detected. The key is stored only in the app's private
+   storage on the phone, never in this repo.
 2. Tap the four permission buttons in order:
    1. **Allow display over other apps**: lets the chat open itself when you unlock.
    2. **Allow notifications**: a small "Unlock Agent is on" notification keeps it running.
@@ -45,18 +48,19 @@ On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for 
 
 ## Testing the agent
 
-- Lock and unlock the phone: the chat opens and the agent speaks first. While it's thinking
-  you see "…". Reply in the text box.
-- A small chip under the chat shows each decision: `talk`, `allow`, `not_now` or `open`.
-  On `allow` or `open` the chat closes; on `not_now` it stays open.
-- **Simulate timer ended** starts a new session as if a 10-minute `allow` had just run out.
-- **Skip (test mode)** closes the chat without a decision.
+- Lock and unlock the phone (or open the app): the chat opens and the agent speaks first.
+  While it's thinking you see pulsing dots. Reply in the box at the bottom.
+- A small grey label under each agent message shows the decision: `talk`, `allow`,
+  `not now` or `open`. On `allow` or `open` the chat closes; on `not now` it stays open.
+- **Settings → Testing → Simulate timer ended** starts a new session as if a 10-minute
+  `allow` had just run out.
 - **Settings → About me** lists the facts the agent remembered, each with a **Delete** button.
 - It never opens during a phone call.
 
-**Fail-open:** with no API key, no internet, an API error, or a reply without a decision tag,
-the chat shows "Agent unavailable — opening phone" and closes. A broken agent never blocks
-the phone.
+**Fail-open:** after an unlock, with no API key, no internet, an API error, or a reply
+without a decision tag, the chat shows "Agent unavailable — opening phone" with the reason,
+and closes. A broken agent never blocks the phone. When you open the app yourself, it shows
+the error and lets you try again instead of closing.
 
 ## How it works
 
@@ -64,8 +68,11 @@ the phone.
   target and dopamine budget, remembered facts, the agent's recent messages) as the first
   message, with `agent_system_prompt.md` as the system prompt. The whole session's messages
   are sent on every turn.
-- Model: `claude-haiku-5-5`, 300 max tokens, thinking turned off so the short replies always
-  have room for the decision tag.
+- **Gemini keys:** `gemini-flash-latest`, falling back to `gemini-3.5-flash` and then
+  `gemini-flash-lite-latest` when a model is busy (503), rate-limited (429) or retired (404).
+  1024 max output tokens, because Gemini's thinking counts toward that limit.
+- **Claude keys** (`sk-ant-…`): `claude-haiku-5-5`, 300 max tokens, thinking turned off so the
+  short replies always have room for the decision tag.
 - The agent ends every message with a tag like
   `[[decision=allow category=study mood=fine target="SQL joins"]]`. The app hides it, saves
   `target`, `budget` and `remember` facts for the next CONTEXT, adds 10 minutes to today's
@@ -77,6 +84,8 @@ the phone.
 - `app/src/main/java/com/unlockagent/ChatActivity.kt` — the agent chat (opened on unlock and from the icon)
 - `app/src/main/java/com/unlockagent/SettingsActivity.kt` — API key and permissions
 - `app/src/main/java/com/unlockagent/AboutMeActivity.kt` — remembered facts with delete buttons
+- `app/src/main/java/com/unlockagent/Agent.kt` — picks Gemini or Claude from the saved key
+- `app/src/main/java/com/unlockagent/GeminiClient.kt` — Gemini API call with model fallback (HttpURLConnection + org.json)
 - `app/src/main/java/com/unlockagent/ClaudeClient.kt` — Claude Messages API call (HttpURLConnection + org.json)
 - `app/src/main/java/com/unlockagent/ContextBuilder.kt` — builds the CONTEXT block
 - `app/src/main/java/com/unlockagent/TagParser.kt` — reads and hides the `[[...]]` decision tag

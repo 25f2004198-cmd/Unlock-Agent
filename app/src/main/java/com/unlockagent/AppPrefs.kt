@@ -39,7 +39,9 @@ object AppPrefs {
 
     fun setApiKey(context: Context, key: String?) {
         val e = prefs(context).edit()
-        if (key.isNullOrBlank()) e.remove(KEY_API) else e.putString(KEY_API, key.trim())
+        // Pasted keys often carry a stray space or line break; keys never contain whitespace.
+        val clean = key?.filterNot { it.isWhitespace() }
+        if (clean.isNullOrEmpty()) e.remove(KEY_API) else e.putString(KEY_API, clean)
         e.apply()
     }
 

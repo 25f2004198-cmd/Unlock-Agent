@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FFFAF9F5</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="user_bubble">#FFEFEDE5</color>
+    <color name="text">#FF1F1E1D</color>
+    <color name="muted">#FF75736C</color>
+    <color name="accent">#FFC96442</color>
+    <color name="stroke">#FFE3E1D9</color>
+</resources>
