@@ -54,8 +54,11 @@ On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for 
 - **Calls always get through**: the lock hides while a call rings or is active and comes back
   after.
 - **Agent unavailable** (no internet, no key, API error, reply without a tag): the lock shows
-  the reason and opens the phone after **2 minutes**. Replying retries in the meantime. A broken
-  agent never traps you, but airplane mode isn't an instant way out either.
+  the reason and, after a wait, opens the phone for **5 minutes only**; then the lock comes back
+  and tries the agent again. The wait is 2 minutes, doubling each time it happens within an hour
+  (2, 4, 8, then 15 at most), and opening a distracting app ends the 5 minutes early. Replying
+  retries in the meantime. A broken agent never traps you, but switching the internet off isn't
+  a way around it.
 - A small grey label under each agent message shows the decision and its category.
 
 **What a normal app can't block** (and these are your exits if something ever goes wrong):

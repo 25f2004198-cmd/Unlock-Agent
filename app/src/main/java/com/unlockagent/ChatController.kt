@@ -33,8 +33,9 @@ import java.util.concurrent.Executors
 /**
  * The agent chat, shared by the lock overlay (lock mode) and [ChatActivity] (opened by hand).
  *
- * Lock mode: the chat is the barrier. Only the agent's allow/open, or a 2-minute
- * countdown when the agent can't be reached, lift it.
+ * Lock mode: the chat is the barrier. Only the agent's allow/open lifts it, or, when the
+ * agent can't be reached, a countdown (2 minutes, growing if it keeps happening) that opens
+ * the phone for a 5-minute window, after which the lock comes back.
  * Manual mode: just a conversation; errors can be retried and nothing is unlocked.
  */
 class ChatController(
@@ -82,6 +83,7 @@ class ChatController(
     private var typingAnimation: ValueAnimator? = null
     private var countdownView: TextView? = null
     private var countdownEndsAt = 0L
+    private var failDelayMs = BASE_FAIL_OPEN_DELAY_MS
     private var failReason: String? = null
 
     init {
@@ -277,8 +279,12 @@ class ChatController(
         clearStream()
         if (lockMode) {
             if (countdownView == null) {
-                countdownEndsAt = SystemClock.elapsedRealtime() + FAIL_OPEN_DELAY_MS
-                countdownView = addNotice(str(R.string.agent_unavailable_lock), str(R.string.agent_unavailable_detail, reason))
+                failDelayMs = failOpenDelayMs(context)
+                countdownEndsAt = SystemClock.elapsedRealtime() + failDelayMs
+                countdownView = addNotice(
+                    str(R.string.agent_unavailable_lock),
+                    str(R.string.agent_unavailable_detail, reason, FAIL_OPEN_WINDOW_MIN),
+                )
                 tickCountdown()
             } else {
                 addNotice(str(R.string.agent_error), reason) // a retry failed too; the countdown keeps going
@@ -297,7 +303,10 @@ class ChatController(
         if (left <= 0) {
             stopCountdown()
             Db.get(context).updateSession(sessionId, "fail_open")
-            Diagnostics.event(context, Diagnostics.EV_FAIL_OPEN, "opened after 2 minutes: ${failReason ?: "agent unreachable"}")
+            Diagnostics.event(
+                context, Diagnostics.EV_FAIL_OPEN,
+                "opened for $FAIL_OPEN_WINDOW_MIN min after a ${failDelayMs / 60_000}-minute wait: ${failReason ?: "agent unreachable"}",
+            )
             decided = true
             closing = true
             host.end(Outcome.FailOpen)
@@ -511,6 +520,20 @@ class ChatController(
 
     companion object {
         private const val TAG = "ChatController"
-        const val FAIL_OPEN_DELAY_MS = 2 * 60_000L
+        /** The wait before the phone opens when the agent can't be reached... */
+        const val BASE_FAIL_OPEN_DELAY_MS = 2 * 60_000L
+        private const val MAX_FAIL_OPEN_DELAY_MS = 15 * 60_000L
+        /** ...and then it opens only for a short window, after which the lock comes back. */
+        const val FAIL_OPEN_WINDOW_MIN = 5
+
+        /**
+         * 2 minutes, doubling for each fail-open in the last hour (2, 4, 8, then 15 at most), so
+         * a real outage still gets you in but switching the internet off isn't a way around the agent.
+         */
+        fun failOpenDelayMs(context: Context): Long {
+            val recent = Db.get(context).events(System.currentTimeMillis() - 60 * 60_000L, 50)
+                .count { it.type == Diagnostics.EV_FAIL_OPEN }
+            return minOf(BASE_FAIL_OPEN_DELAY_MS shl minOf(recent, 4), MAX_FAIL_OPEN_DELAY_MS)
+        }
     }
 }

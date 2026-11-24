@@ -141,7 +141,17 @@ class UnlockService : Service() {
                 scheduleWindowEnd()
                 watcher.start()
             }
-            // open and fail-open: free until the next unlock.
+            // Agent unreachable: only a short window, ended early by distracting apps, then the
+            // lock comes back and tries again. (It used to stay open until the next lock.)
+            is ChatController.Outcome.FailOpen -> {
+                AllowWindow.start(
+                    this, getString(R.string.fail_open_purpose), "fail_open", dopamine = false,
+                    minutes = ChatController.FAIL_OPEN_WINDOW_MIN,
+                )
+                scheduleWindowEnd()
+                watcher.start()
+            }
+            // open (emergencies): free until the next unlock.
             else -> AllowWindow.cancel(this)
         }
         updateNotification()
