@@ -61,6 +61,15 @@ On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for 
   a way around it.
 - A small grey label under each agent message shows the decision and its category.
 
+**The stronger lock (recommended):** Settings → step 6 turns on Essence's accessibility
+service. Essence then runs without a background service, so it isn't listed in Android's
+"active apps" panel (whose **Stop** button was a one-tap way around the lock), Android restarts
+it if it's ever killed, and the notification shade closes as soon as it's pulled down while the
+lock is up (not during calls or allowed windows). It only listens for "a window changed" and
+never reads screen content. Because Essence isn't from the Play Store, Android may first ask you
+to allow it: App info → ⋮ → **Allow restricted settings**. Switching it off later is logged and
+raised by the agent; without it Essence falls back to the background service.
+
 **What a normal app can't block** (and these are your exits if something ever goes wrong):
 the notification shade, turning off "Display over other apps" in Android Settings,
 uninstalling, and Safe Mode (hold power, then long-press **Power off**).

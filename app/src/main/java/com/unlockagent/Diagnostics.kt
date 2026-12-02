@@ -24,6 +24,7 @@ object Diagnostics {
     const val EV_PHONE_RESTARTED = "phone_restarted"
     const val EV_LOCK_PERMISSION_OFF = "lock_permission_off"
     const val EV_USAGE_ACCESS_OFF = "usage_access_off"
+    const val EV_ACCESSIBILITY_OFF = "accessibility_lock_off"
     const val EV_FAIL_OPEN = "fail_open"
 
     private const val PREFS = "diagnostics"
@@ -135,6 +136,8 @@ object Diagnostics {
             val off = "the app was off for ${duration(now - exit.timestamp)}"
             val type = when (exit.reason) {
                 ApplicationExitInfo.REASON_USER_REQUESTED -> EV_STOPPED_BY_USER
+                // Android 14+: the Stop button in the "active apps" panel.
+                ApplicationExitInfo.REASON_USER_STOPPED -> EV_STOPPED_BY_USER
                 ApplicationExitInfo.REASON_PERMISSION_CHANGE -> EV_PERMISSION_CHANGED
                 ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE,
                 ApplicationExitInfo.REASON_ANR -> EV_CRASHED

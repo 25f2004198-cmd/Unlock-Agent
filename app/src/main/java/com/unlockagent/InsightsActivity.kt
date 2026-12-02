@@ -62,7 +62,10 @@ class InsightsActivity : Activity() {
                 Ladders.update(this)
                 val since = System.currentTimeMillis() - 7L * 24 * 60 * 60_000
                 val db = Db.get(this)
-                val bypassTypes = setOf(Diagnostics.EV_STOPPED_BY_USER, Diagnostics.EV_LOCK_PERMISSION_OFF, Diagnostics.EV_USAGE_ACCESS_OFF)
+                val bypassTypes = setOf(
+                    Diagnostics.EV_STOPPED_BY_USER, Diagnostics.EV_LOCK_PERMISSION_OFF,
+                    Diagnostics.EV_USAGE_ACCESS_OFF, Diagnostics.EV_ACCESSIBILITY_OFF,
+                )
                 Data(
                     days = Patterns.lastDays(this, 7),
                     ladders = Ladders.all(this),

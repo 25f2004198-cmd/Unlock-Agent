@@ -42,6 +42,12 @@ class SettingsActivity : Activity() {
         btnBattery = findViewById(R.id.btn_battery)
         btnUsage = findViewById(R.id.btn_usage)
         btnMic = findViewById(R.id.btn_mic)
+        findViewById<Button>(R.id.btn_accessibility).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        findViewById<Button>(R.id.btn_restricted).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
         btnMic.setOnClickListener {
             requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_MIC)
         }
@@ -140,6 +146,11 @@ class SettingsActivity : Activity() {
         setStep(btnUsage, usage, R.string.btn_usage)
         val mic = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         setStep(btnMic, mic, R.string.btn_mic)
+        val strong = LockGuardService.isEnabled(this)
+        setStep(findViewById(R.id.btn_accessibility), strong, R.string.btn_accessibility)
+        val helpVisibility = if (strong) android.view.View.GONE else android.view.View.VISIBLE
+        findViewById<TextView>(R.id.accessibility_help).visibility = helpVisibility
+        findViewById<Button>(R.id.btn_restricted).visibility = helpVisibility
 
         UnlockService.start(this)
         status.setText(

@@ -19,6 +19,10 @@
     <string name="btn_notifications">2. Allow notifications</string>
     <string name="btn_battery">3. Don\'t limit battery for this app</string>
     <string name="btn_usage">4. Allow usage access</string>
+    <string name="accessibility_description">Essence\'s stronger lock. It keeps Essence running without a removable background service, and closes the notification shade while the lock is on screen. It only notices that a window changed; it never reads what\'s on your screen.</string>
+    <string name="btn_accessibility">6. Turn on the stronger lock (Accessibility)</string>
+    <string name="btn_restricted">If it\'s greyed out: App info → ⋮ → Allow restricted settings</string>
+    <string name="accessibility_help">The stronger lock keeps Essence out of Android\'s \"active apps\" panel (so it can\'t be stopped there) and closes the notification shade while the lock is up. In Accessibility, tap Essence (it may be under \"Downloaded apps\") and turn it on. If Android says it\'s a restricted setting, tap the button below first.</string>
     <string name="btn_mic">5. Allow microphone (optional, for voice replies)</string>
     <string name="step_done">✓ %1$s</string>
     <string name="routine_title">Routine</string>

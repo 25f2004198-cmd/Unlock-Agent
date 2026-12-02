@@ -17,6 +17,8 @@ import android.view.WindowManager
 class LockOverlay(
     private val context: Context,
     private val onEnd: (ChatController.Outcome) -> Unit,
+    /** TYPE_ACCESSIBILITY_OVERLAY from the accessibility lock, else TYPE_APPLICATION_OVERLAY. */
+    private val windowType: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
 ) {
     private val wm = context.getSystemService(WindowManager::class.java)
     private var controller: ChatController? = null
@@ -83,7 +85,7 @@ class LockOverlay(
     private fun params() = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.MATCH_PARENT,
-        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        windowType,
         // Focusable and touchable (no NOT_FOCUSABLE flag): it takes the keyboard and every touch.
         WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
         PixelFormat.OPAQUE,
