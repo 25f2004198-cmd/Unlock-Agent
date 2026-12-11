@@ -43,9 +43,9 @@ jobs:
 
       - name: Rename APK
         if: github.ref == 'refs/heads/main'
-        # The standard version keeps the old file name, so the usual download link still works.
+        # essence.apk = standard version, essence-strong.apk = with the accessibility lock.
         run: |
-          cp app/build/outputs/apk/standard/debug/app-standard-debug.apk unlock-agent-debug.apk
+          cp app/build/outputs/apk/standard/debug/app-standard-debug.apk essence.apk
           cp app/build/outputs/apk/strong/debug/app-strong-debug.apk essence-strong.apk
 
       - name: Publish to "latest" release
@@ -54,13 +54,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --cleanup-tag --yes || true
-          gh release create latest unlock-agent-debug.apk essence-strong.apk \
+          gh release create latest essence.apk essence-strong.apk \
             --title "latest" \
-            --notes "Build ${GITHUB_RUN_NUMBER} (version 0.1.${GITHUB_RUN_NUMBER}) · commit ${GITHUB_SHA::7} · $(date -u +'%Y-%m-%d %H:%M UTC') — unlock-agent-debug.apk: standard Essence (no Accessibility). essence-strong.apk: with the accessibility lock (Play Protect may block it; see README)." \
+            --notes "Build ${GITHUB_RUN_NUMBER} (version 0.1.${GITHUB_RUN_NUMBER}) · commit ${GITHUB_SHA::7} · $(date -u +'%Y-%m-%d %H:%M UTC') — essence.apk: standard Essence (no Accessibility). essence-strong.apk: with the accessibility lock (Play Protect may block it; see README)." \
             --target "$GITHUB_SHA" \
             --latest
           # Also keep this build permanently as its own release, so any version can be reinstalled.
-          gh release create "build-${GITHUB_RUN_NUMBER}" unlock-agent-debug.apk essence-strong.apk \
+          gh release create "build-${GITHUB_RUN_NUMBER}" essence.apk essence-strong.apk \
             --title "Build ${GITHUB_RUN_NUMBER}" \
             --notes "Build ${GITHUB_RUN_NUMBER} (version 0.1.${GITHUB_RUN_NUMBER}) · commit ${GITHUB_SHA::7}. To roll back to this version, uninstall the newer one first (Android doesn't install an older version over a newer one)." \
             --target "$GITHUB_SHA" \

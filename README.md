@@ -9,7 +9,7 @@ by GitHub Actions, and the debug APK is published to the
 ## Install the APK on your phone
 
 1. On your Android phone (Android 8.0 or newer), open this repo's
-   **Releases → latest** page in the browser and tap **unlock-agent-debug.apk** to download it.
+   **Releases → latest** page in the browser and tap **essence.apk** to download it.
 2. Open the downloaded file (from the notification or the Files / Downloads app).
 3. If Android says installs from this source are blocked, tap **Settings**, turn on
    **Allow from this source** for your browser or Files app, then go back and tap **Install**.
@@ -64,7 +64,7 @@ On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for 
 - A small grey label under each agent message shows the decision and its category.
 
 **Two versions on the release page** (same app; install either over the other, data kept):
-`unlock-agent-debug.apk` is **standard** Essence, without Accessibility: it installs with the
+`essence.apk` is **standard** Essence, without Accessibility: it installs with the
 usual warning. `essence-strong.apk` adds the **stronger lock** below; in some countries (e.g.
 India) Play Protect blocks downloaded apps that use Accessibility, so installing it may need
 Play Protect's scanning paused for the install (Play Store → profile → Play Protect → ⚙️), or
