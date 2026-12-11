@@ -59,3 +59,9 @@ jobs:
             --notes "Build ${GITHUB_RUN_NUMBER} (version 0.1.${GITHUB_RUN_NUMBER}) · commit ${GITHUB_SHA::7} · $(date -u +'%Y-%m-%d %H:%M UTC') — unlock-agent-debug.apk: standard Essence (no Accessibility). essence-strong.apk: with the accessibility lock (Play Protect may block it; see README)." \
             --target "$GITHUB_SHA" \
             --latest
+          # Also keep this build permanently as its own release, so any version can be reinstalled.
+          gh release create "build-${GITHUB_RUN_NUMBER}" unlock-agent-debug.apk essence-strong.apk \
+            --title "Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Build ${GITHUB_RUN_NUMBER} (version 0.1.${GITHUB_RUN_NUMBER}) · commit ${GITHUB_SHA::7}. To roll back to this version, uninstall the newer one first (Android doesn't install an older version over a newer one)." \
+            --target "$GITHUB_SHA" \
+            --latest=false

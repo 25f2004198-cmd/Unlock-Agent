@@ -16,6 +16,8 @@ by GitHub Actions, and the debug APK is published to the
 4. If Play Protect warns about an unknown app, tap **More details → Install anyway**
    (it's a debug build, so it isn't Play-signed).
 
+Every build is also kept as its own release (**Releases → Build N**), so an older version can be reinstalled (uninstall the newer one first: Android won't install an older version over a newer one).
+
 To update, download and install the newest APK the same way; it installs over the old one
 and keeps your settings. Each APK has a build number (the GitHub Actions run number): the
 release notes say which build is on the release page, and the top of the app's **Settings**
