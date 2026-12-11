@@ -61,7 +61,14 @@ On Xiaomi, Oppo, Vivo, Realme or OnePlus phones, also turn on **Autostart** for 
   a way around it.
 - A small grey label under each agent message shows the decision and its category.
 
-**The stronger lock (recommended):** Settings → step 6 turns on Essence's accessibility
+**Two versions on the release page** (same app; install either over the other, data kept):
+`unlock-agent-debug.apk` is **standard** Essence, without Accessibility: it installs with the
+usual warning. `essence-strong.apk` adds the **stronger lock** below; in some countries (e.g.
+India) Play Protect blocks downloaded apps that use Accessibility, so installing it may need
+Play Protect's scanning paused for the install (Play Store → profile → Play Protect → ⚙️), or
+installing from a computer with ADB.
+
+**The stronger lock (strong version only):** Settings → step 6 turns on Essence's accessibility
 service. Essence then runs without a background service, so it isn't listed in Android's
 "active apps" panel (whose **Stop** button was a one-tap way around the lock), Android restarts
 it if it's ever killed, and the notification shade closes as soon as it's pulled down while the

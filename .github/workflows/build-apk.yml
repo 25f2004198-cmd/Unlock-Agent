@@ -31,18 +31,22 @@ jobs:
       # app/build.gradle.kts), so every new APK installs as an update over the old one.
       - name: Check APK is signed with the committed debug key
         run: |
-          APK=app/build/outputs/apk/debug/app-debug.apk
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           EXPECTED=$(keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey \
             | grep -E '^\s*SHA256:' | head -1 | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
-          ACTUAL=$("$APKSIGNER" verify --print-certs "$APK" | grep 'SHA-256 digest' | head -1 | awk '{print $NF}')
-          echo "expected $EXPECTED"
-          echo "actual   $ACTUAL"
-          test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
+          test -n "$EXPECTED"
+          for APK in app/build/outputs/apk/standard/debug/app-standard-debug.apk app/build/outputs/apk/strong/debug/app-strong-debug.apk; do
+            ACTUAL=$("$APKSIGNER" verify --print-certs "$APK" | grep 'SHA-256 digest' | head -1 | awk '{print $NF}')
+            echo "$APK: expected $EXPECTED, actual $ACTUAL"
+            test "$EXPECTED" = "$ACTUAL"
+          done
 
       - name: Rename APK
         if: github.ref == 'refs/heads/main'
-        run: cp app/build/outputs/apk/debug/app-debug.apk unlock-agent-debug.apk
+        # The standard version keeps the old file name, so the usual download link still works.
+        run: |
+          cp app/build/outputs/apk/standard/debug/app-standard-debug.apk unlock-agent-debug.apk
+          cp app/build/outputs/apk/strong/debug/app-strong-debug.apk essence-strong.apk
 
       - name: Publish to "latest" release
         if: github.ref == 'refs/heads/main'
@@ -50,8 +54,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --cleanup-tag --yes || true
-          gh release create latest unlock-agent-debug.apk \
+          gh release create latest unlock-agent-debug.apk essence-strong.apk \
             --title "latest" \
-            --notes "Build ${GITHUB_RUN_NUMBER} (version 0.1.${GITHUB_RUN_NUMBER}) · commit ${GITHUB_SHA::7} · $(date -u +'%Y-%m-%d %H:%M UTC')" \
+            --notes "Build ${GITHUB_RUN_NUMBER} (version 0.1.${GITHUB_RUN_NUMBER}) · commit ${GITHUB_SHA::7} · $(date -u +'%Y-%m-%d %H:%M UTC') — unlock-agent-debug.apk: standard Essence (no Accessibility). essence-strong.apk: with the accessibility lock (Play Protect may block it; see README)." \
             --target "$GITHUB_SHA" \
             --latest

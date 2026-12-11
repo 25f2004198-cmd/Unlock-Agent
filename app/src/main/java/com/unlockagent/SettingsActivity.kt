@@ -148,7 +148,11 @@ class SettingsActivity : Activity() {
         setStep(btnMic, mic, R.string.btn_mic)
         val strong = LockGuardService.isEnabled(this)
         setStep(findViewById(R.id.btn_accessibility), strong, R.string.btn_accessibility)
-        val helpVisibility = if (strong) android.view.View.GONE else android.view.View.VISIBLE
+        // The standard version has no accessibility lock: hide its setup.
+        val hasStrongLock = resources.getBoolean(R.bool.strong_lock)
+        findViewById<Button>(R.id.btn_accessibility).visibility =
+            if (hasStrongLock) android.view.View.VISIBLE else android.view.View.GONE
+        val helpVisibility = if (strong || !hasStrongLock) android.view.View.GONE else android.view.View.VISIBLE
         findViewById<TextView>(R.id.accessibility_help).visibility = helpVisibility
         findViewById<Button>(R.id.btn_restricted).visibility = helpVisibility
 

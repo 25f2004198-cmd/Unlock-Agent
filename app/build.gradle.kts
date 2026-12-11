@@ -30,6 +30,22 @@ android {
         }
     }
 
+    // Two versions with the same identity (install either over the other, data kept):
+    // "standard" has no accessibility service, so Play Protect only warns when installing;
+    // "strong" adds the accessibility lock (src/strong/AndroidManifest.xml), which Play Protect's
+    // enhanced fraud protection can block for downloaded apps.
+    flavorDimensions += "lock"
+    productFlavors {
+        create("standard") {
+            dimension = "lock"
+            resValue("bool", "strong_lock", "false")
+        }
+        create("strong") {
+            dimension = "lock"
+            resValue("bool", "strong_lock", "true")
+        }
+    }
+
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("debug")
